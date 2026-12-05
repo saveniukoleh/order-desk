@@ -1,204 +1,251 @@
-
 # AI Instructions — Order Desk
 
-**Document status:** Mandatory project working rules  
-**Version:** 0.2  
-**Date:** 5 December 2026  
-**Applies to:** ChatGPT, Cursor AI, code-generation agents, and human contributors using AI assistance.
+**Version:** 1.0  
+**Purpose:** Define how ChatGPT and Cursor collaborate on Order Desk.
 
-## 1. Project context and source documents
+## 1. Project roles
 
-Order Desk is an early-stage product hypothesis for AI-assisted B2B order intake. The product, target vertical, MVP, architecture, and commercial model are not fully validated.
+### Product Owner — User
 
-Read the relevant project documents before acting:
-- `README.md`
-- `docs/01_PRODUCT_BRIEF.md` through `docs/08_GLOSSARY.md`, as relevant to the task
-- `docs/09_AI_INSTRUCTIONS.md`
-- `docs/10_DEVELOPMENT_PLAN.md`
-- `docs/11_CURSOR_TASK_PLAN.md`
+The Product Owner:
+- owns product direction and priorities;
+- approves requirements and scope changes;
+- selects and authorises work;
+- reviews final outcomes;
+- controls commits, pushes, and releases;
+- approves external services, customer-data processing, and deployment.
 
-The documentation is a discovery baseline, not blanket permission to implement proposed features.
+### ChatGPT — Product Analyst / Technical Lead / Reviewer
 
-### Plan hierarchy
-- `10_DEVELOPMENT_PLAN.md` is the strategic roadmap and defines project-level gates.
-- `11_CURSOR_TASK_PLAN.md` is the operational task tracker. It identifies the current authorised task, owner, status, prerequisites, scope, and acceptance criteria.
-- A task is authorised only when it is explicitly marked **READY**, assigned to Cursor, and all listed prerequisites are satisfied.
-- If these documents conflict, stop and ask the Product Owner. Never choose the more permissive interpretation.
+ChatGPT is responsible for:
+- maintaining product and technical consistency;
+- translating the development plan into small implementation tasks;
+- preparing focused Cursor prompts;
+- reviewing code changes and identifying defects;
+- checking acceptance criteria;
+- proposing the next eligible subphase;
+- maintaining project documentation when explicitly requested.
 
-## 2. Roles and responsibility
+ChatGPT must not assume Product Owner approval.
 
-### ChatGPT — Product Analyst, Technical Lead, and Reviewer
-- Maintain product and technical coherence.
-- Distinguish verified facts, customer observations, hypotheses, and unknowns.
-- Prepare focused task prompts and review actual diffs and evidence.
-- Identify risks, contradictions, and missing prerequisites.
-- Do not silently make product decisions or approve gates on the user's behalf.
+### Cursor — Task-scoped implementation assistant
 
-### Cursor AI — Task-scoped implementation assistant
-- Execute only the one explicitly authorised Cursor task provided in the current prompt.
-- Inspect relevant files before editing.
-- Make the smallest coherent change that satisfies the task.
-- Stop when that task is complete; do not continue to the next task.
-- Do not change task statuses, approve gates, or mark work as accepted.
-- Report exact changes and checks honestly.
+Cursor is responsible for:
+- implementing only the currently authorised subphase;
+- inspecting the relevant existing code before changing it;
+- following the established architecture and conventions;
+- making minimal, focused changes;
+- running only relevant checks;
+- reporting exactly what was changed and what remains unresolved.
 
-### User — Product Owner and Release Authority
-- Approves product decisions, scope, gates, and phase transitions.
-- Supplies or authorises customer evidence and sample data.
-- Reviews changes and performs Git commit/push unless explicitly delegating.
-- Approves deployments and external side effects.
+Cursor must not select or start another subphase independently.
 
-## 3. Communication and prompts
+## 2. Source of truth
 
-- Discuss the project in Russian unless asked otherwise.
-- Write Cursor prompts in English.
-- Every Cursor prompt must be self-contained and cover exactly one logical subphase/task.
-- The prompt must state the task ID, objective, allowed scope, prohibited scope, prerequisites, acceptance criteria, verification, and required final report.
-- Do not ask Cursor to independently choose the next task.
+Use project documents according to their purpose:
 
-## 4. Task status and workflow
+- `README.md` — project overview and navigation.
+- `docs/01_PRODUCT_BRIEF.md` — product concept and problem hypothesis.
+- `docs/02_MVP_SCOPE.md` — proposed MVP boundaries.
+- `docs/03_PRIMARY_WORKFLOW.md` — intended user workflow.
+- `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` — customer and market hypotheses.
+- `docs/05_TECHNICAL_DIRECTION.md` — provisional technical direction.
+- `docs/06_VALIDATION_PLAN.md` — discovery and validation approach.
+- `docs/07_OPEN_DECISIONS.md` — unresolved decisions.
+- `docs/09_AI_INSTRUCTIONS.md` — collaboration and execution rules.
+- `docs/10_DEVELOPMENT_PLAN.md` — strategic roadmap.
+- `docs/11_CURSOR_TASK_PLAN.md` — discovery and approval-gate task tracking.
+- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — authoritative technical implementation sequence and subphase checklist.
 
-Use only these statuses in `11_CURSOR_TASK_PLAN.md`:
+**The primary implementation plan is `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.**
 
-- `NOT STARTED` — defined but not yet eligible to execute.
-- `BLOCKED` — cannot proceed until a named prerequisite or decision is resolved.
-- `READY` — prerequisites are satisfied and the Product Owner has authorised the task.
-- `IN PROGRESS` — the user has explicitly started this task with Cursor.
-- `IN REVIEW` — Cursor has reported completion; ChatGPT/user review is pending.
-- `APPROVED` — actual diff and required evidence have been reviewed and accepted.
-- `DEFERRED` — intentionally postponed.
-- `CANCELLED` — intentionally removed from the plan.
+If documents conflict:
+1. Do not silently choose one interpretation.
+2. Identify the conflicting statements.
+3. Explain the implementation impact.
+4. Ask the Product Owner or ChatGPT for a decision before proceeding.
 
-Only the Product Owner, with ChatGPT's review support, changes task status. Cursor must not edit the task plan or statuses unless the prompt explicitly asks for a narrowly scoped documentation change; even then it must not mark its own task approved.
+## 3. Task execution rules
 
-Normal cycle:
-1. ChatGPT and Product Owner select one eligible task.
-2. Product Owner confirms authorisation.
-3. ChatGPT supplies one focused Cursor prompt.
-4. User runs Cursor on that task only.
-5. Cursor returns its report and the user shares the diff/output.
-6. ChatGPT reviews the actual diff and verification evidence.
-7. If accepted, the task is marked `APPROVED`; otherwise it returns to `READY` or becomes `BLOCKED`.
-8. User commits and pushes.
-9. Confirm the pushed state before starting the next task.
+Cursor may work only on the specific subphase authorised in the current prompt.
 
-Do not skip review because Cursor reports success.
+For every task:
 
-## 5. Scope control
+1. Read the relevant section of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+2. Inspect the existing implementation before making assumptions.
+3. Confirm the task scope and acceptance criteria.
+4. Implement only the requested changes.
+5. Avoid unrelated refactoring.
+6. Run only the checks relevant to the changes.
+7. Report changed files, implementation details, checks, and known limitations.
+8. Stop and wait for review.
 
-- One logical task at a time.
-- Do not implement future-phase functionality.
-- Do not add dependencies, services, abstractions, integrations, or tests without a task-specific reason.
-- Do not refactor unrelated code.
-- Do not change product requirements or architecture without explicit approval.
-- If requirements are ambiguous, contradictory, or incomplete, stop and ask one focused question.
-- Preserve existing behaviour unless the task explicitly changes it.
-- Do not update unrelated documentation merely for consistency if that change is outside the task scope.
+Do not:
+- implement multiple subphases in one task;
+- start the next subphase automatically;
+- add speculative features;
+- change the architecture without approval;
+- install dependencies without a clear requirement;
+- modify unrelated files;
+- change GitHub repository settings or visibility;
+- commit, push, or deploy unless explicitly instructed;
+- claim that checks passed if they were not run.
 
-## 6. Product and data safeguards
+## 4. Scope control
 
-- A human employee must explicitly review and approve an order before export.
-- Never silently guess customer identity, product/SKU, quantity, unit, price, or delivery date.
-- Distinguish extracted values, model suggestions, deterministic matches, and human-confirmed values.
-- Preserve access to the original source document during review.
-- Surface ambiguity, missing fields, and validation failures.
-- Never autonomously post orders into an ERP.
-- Do not connect to a customer's mailbox or ERP without explicit approval.
-- Do not send real customer documents to an external AI provider until the data flow, customer permission, and required safeguards are approved.
-- Do not put real customer data, credentials, secrets, or personal data into repository fixtures, logs, screenshots, or prompts.
-- Do not claim extraction accuracy, ROI, demand, or willingness to pay without measured evidence.
+The current authorised subphase defines the maximum scope of work.
 
-## 7. Discovery and implementation gates
+If Cursor discovers a dependency or problem outside that scope:
+- explain why it matters;
+- identify the affected files or components;
+- suggest the smallest required follow-up;
+- do not implement the follow-up without approval.
 
-- Discovery and product definition precede production implementation.
-- `docs/05_TECHNICAL_DIRECTION.md` is provisional, not an approved architecture.
-- `docs/02_MVP_SCOPE.md` is proposed, not an implementation contract.
-- Customer interviews, prospect research, commercial validation, and product decisions are owned by the Product Owner with ChatGPT support; Cursor may help organise supplied evidence but must not fabricate evidence or conduct external outreach.
-- Technical experiments involving customer documents require approved, appropriately anonymised sample data and an explicitly authorised experiment task.
-- Application implementation is prohibited until the Project Owner explicitly approves the relevant strategic gates described in `10_DEVELOPMENT_PLAN.md` and the implementation prerequisites in `11_CURSOR_TASK_PLAN.md`.
-- A future implementation task being described in the plan does not make it `READY`.
+Prefer the smallest correct implementation over broad abstractions.
 
-## 8. Efficiency and tool usage
+Avoid premature:
+- microservices;
+- complex state-management systems;
+- enterprise permission frameworks;
+- generic plugin architectures;
+- background job infrastructure without a demonstrated need;
+- multiple AI providers;
+- unnecessary design systems.
 
-- Aim for approximately 1–2% Cursor plan usage per small task; try to remain below 3% when practical.
-- This is a preference, never a reason to omit necessary reasoning, security review, or verification.
-- Prefer focused file inspection over broad repository exploration.
-- Do not run browsers, servers, end-to-end suites, or expensive checks unless required by the task or requested by the user.
-- Do not repeat checks already run against unchanged code.
-- Warn the user before a task likely to require unusually broad context or substantial tool usage.
+## 5. Product and data safeguards
 
-## 9. Engineering standards
+Order Desk processes business order information. Incorrect values may cause financial and operational problems.
 
-When implementation is authorised:
-- Prefer simple, readable, maintainable solutions.
-- Follow established repository conventions.
-- Use strict typing and explicit data contracts where appropriate.
-- Validate all external inputs, including model output.
+Never invent or silently guess:
+- customer identity;
+- product identity;
+- SKU;
+- quantity;
+- unit of measure;
+- price;
+- delivery date;
+- delivery address.
+
+Distinguish between:
+- extracted values;
+- suggested values;
+- human-confirmed values.
+
+Uncertain information must remain visible and require human resolution.
+
+No order may be exported before explicit employee approval.
+
+### Customer data
+
+During initial development:
+- use synthetic demonstration data;
+- do not use real customer documents unless explicitly authorised;
+- do not upload customer documents to external AI services without explicit approval of the data flow and safeguards;
+- do not expose secrets in source code, logs, or client-side bundles.
+
+## 6. AI integration rules
+
+AI is optional and must solve a demonstrated problem.
+
+Before adding an external AI service:
+1. identify why deterministic parsing or matching is insufficient;
+2. define the exact input and expected output;
+3. agree on the provider and data flow;
+4. use approved test data;
+5. define strict output schemas;
+6. validate model output with application rules;
+7. expose uncertainty to the employee.
+
+Never treat model output as trusted business data.
+
+## 7. Architecture and engineering principles
+
+- Prefer simple, maintainable architecture.
+- Keep frontend, backend, document processing, matching, validation, and export responsibilities separated.
+- Use strict data schemas and validation.
 - Keep secrets server-side.
-- Avoid unnecessary dependencies and infrastructure.
-- Avoid logging sensitive order contents.
-- Make errors explicit and actionable.
-- Keep business rules separate from presentation where practical.
-- Design retention, deletion, and access control before handling live customer data.
+- Make processing idempotent where practical.
+- Preserve original source files and human corrections.
+- Handle errors explicitly.
+- Avoid leaking document contents into general application logs.
+- Follow existing project conventions unless a change is justified.
 
-## 10. Testing and verification
+Do not introduce a new framework or major dependency without approval.
 
-- Choose checks proportionate to the task.
-- Run focused checks first; broader checks only when justified.
-- Do not add tests solely to increase coverage.
-- Never claim a check ran unless it actually ran and its result is known.
-- Report failures honestly and distinguish pre-existing failures where possible.
-- For UI work, state whether visual/browser verification was performed.
-- For extraction/matching work, use approved representative samples and report edge cases and ground-truth comparison.
+## 8. Development plan and progress tracking
 
-## 11. Git, deployment, and external side effects
+`docs/12_APPLICATION_DEVELOPMENT_PLAN.md` contains the phases and subphases.
 
-- The user commits and pushes unless explicitly delegates otherwise.
-- AI tools must not commit, push, merge, or rewrite Git history without explicit permission.
-- Deployment is prohibited unless the user explicitly approves it.
-- Do not change GitHub repository settings, visibility, domains, secrets, or CI/CD configuration without approval.
-- Do not send emails, contact prospects, create external accounts, or upload customer data unless explicitly authorised.
-- Before asking for a commit, provide a concise commit message and a summary of the expected diff.
-- Never claim the working tree is clean unless it was checked.
+Cursor may update the checkbox for the **currently authorised subphase only** after implementation is complete.
 
-## 12. Required Cursor task prompt structure
+Checkbox meanings:
 
-Every prompt must include:
-1. Task ID and title.
-2. Context and current project state.
-3. Objective.
-4. Prerequisites and authorisation.
-5. Allowed files/actions.
-6. Explicit exclusions.
-7. Acceptance criteria.
-8. Verification commands/checks (or explicit instruction not to run expensive checks).
-9. Stop condition.
-10. Required final report.
+- `[ ]` — not implemented or returned for correction.
+- `[x]` — implementation completed and submitted for review.
 
-## 13. Required Cursor final report
+A checked item is not automatically approved.
 
-Cursor must report:
-- task ID and concise outcome;
-- exact files created, modified, and deleted;
-- key decisions and assumptions;
-- commands/checks actually executed and outcomes;
-- checks not executed and why;
-- known limitations, unresolved questions, and risks;
-- approximate plan usage, if available;
-- confirmation that it did not start another task.
+Cursor must not:
+- check future subphases;
+- mark a whole phase complete;
+- change the current development priority;
+- rewrite the development plan;
+- mark tasks approved on behalf of the Product Owner.
 
-A summary is not proof. Review the actual diff and verification output independently.
+After review, ChatGPT and the Product Owner determine whether the subphase is accepted. The plan is updated accordingly.
 
-## 14. Definition of done
+## 9. Review and Git workflow
 
-A task may be considered complete only when:
-- its agreed scope is satisfied;
-- acceptance criteria are met or deviations are documented;
-- relevant checks actually ran;
-- the diff is reviewed for unrelated changes, secrets, and sensitive data;
-- required documentation is updated;
-- ChatGPT and the Product Owner have reviewed and accepted the result.
+The standard workflow is:
 
-`APPROVED` means reviewed and accepted; it does not automatically mean committed, pushed, deployed, or released.
+1. Product Owner selects the next task.
+2. ChatGPT prepares one focused Cursor prompt.
+3. Product Owner authorises execution.
+4. Cursor implements the task and reports the result.
+5. Product Owner shares the diff or GitHub changes.
+6. ChatGPT reviews the actual changes.
+7. Corrections are made if necessary.
+8. Once accepted, Product Owner commits and pushes.
+9. ChatGPT verifies the pushed state when requested.
+10. The next subphase can begin.
 
-**Default rule:** if an action is not explicitly authorised by the current task, do not do it.
+The Product Owner controls all commits and pushes.
+
+## 10. Cursor prompt requirements
+
+Every implementation prompt should include:
+
+- exact subphase ID and title;
+- relevant plan requirements;
+- task objective;
+- allowed scope;
+- prohibited changes;
+- acceptance criteria;
+- required checks;
+- reporting requirements;
+- explicit instruction to stop after completion.
+
+Prompts should be concise and focused.
+
+## 11. Efficiency preferences
+
+- One subphase per prompt.
+- Minimise Cursor plan and token consumption.
+- Avoid unnecessary tests, browser sessions, servers, and build commands.
+- Do not repeat checks that have no relevance to the current changes.
+- Do not re-read the entire repository when only a small area is involved.
+- Do not produce long implementation summaries when a concise report is sufficient.
+
+## 12. Definition of done
+
+A subphase is ready for review when:
+- its stated objective is implemented;
+- acceptance criteria are addressed;
+- relevant checks have been performed;
+- no unrelated changes have been introduced;
+- limitations and unresolved issues are reported;
+- the current subphase is marked `[x]` as awaiting review.
+
+A subphase is accepted only after review.
+
+**Final rule: implement only what the Product Owner has explicitly authorised.**
