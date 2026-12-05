@@ -1,252 +1,1669 @@
+
+
 # Order Desk — Application Development Plan
 
-**Version:** 1.0  
-**Status:** Working implementation plan  
-**Product stage:** Prototype → MVP → Pilot
+**Version:** 2.0  
+**Date:** 5 December 2026  
+**Status:** Active implementation plan  
+**Product stage:** Synthetic Prototype → Functional MVP → Customer Pilot Readiness
 
-## Purpose
+---
 
-This is the primary step-by-step application development plan.
+# 1. Purpose and authority
 
-Every phase contains small, independently executable Cursor subphases. Complete one subphase at a time, review the diff, and commit the accepted result before moving forward.
+This document is the authoritative technical implementation plan for Order Desk.
 
-The plan describes the intended technical sequence. It does not override customer-data, security, or pilot approval gates in the project documentation.
+It defines:
 
-## Working rules
+- implementation phases and subphases;
+- development sequence and dependencies;
+- atomic Cursor tasks;
+- expected deliverables;
+- acceptance criteria;
+- testing and quality requirements;
+- progress tracking and approval rules.
 
-- One Cursor subphase per task.
+The strategic roadmap is maintained in:
+
+`docs/10_DEVELOPMENT_PLAN.md`
+
+Product scope is maintained in:
+
+`docs/02_MVP_SCOPE.md`
+
+The discovery and validation process is maintained in:
+
+`docs/11_CURSOR_TASK_PLAN.md`
+
+Architecture decisions and technical contracts are maintained in:
+
+`docs/13_ARCHITECTURE_DECISIONS.md`
+
+If any of these documents conflict, the affected implementation must stop until the conflict is resolved.
+
+## 1.1 Development objective
+
+Build a working web application that converts supported PDF and XLSX order documents into structured order drafts.
+
+The employee must be able to:
+
+1. Open the application.
+2. View existing orders.
+3. Upload a supported document.
+4. Inspect the original document.
+5. Review extracted order information.
+6. Resolve missing and ambiguous values.
+7. Match products against a catalogue.
+8. Correct order information.
+9. Approve a valid order explicitly.
+10. Export an approved order as CSV.
+11. Inspect the processing and approval history.
+
+The ERP remains the system of record. Order Desk does not post orders directly into an ERP.
+
+## 1.2 Three delivery levels
+
+### Level A — Technical prototype
+
+A locally runnable application using synthetic documents, customers, products, and orders.
+
+It demonstrates the complete technical workflow without claiming commercial or production readiness.
+
+### Level B — Functional MVP
+
+A stable application with persistent data, document processing, review, validation, approval, audit history, and CSV export.
+
+Authentication is required before shared or hosted use. A local single-user prototype may operate without authentication if it is not exposed to other users or networks.
+
+### Level C — Customer pilot readiness
+
+A customer-specific release with approved requirements, sample documents, catalogue mappings, CSV format, authentication, data-protection controls, hosting, and operational procedures.
+
+Completion of Level A or B does not automatically authorise Level C.
+
+---
+
+# 2. Global implementation rules
+
+## 2.1 Cursor execution
+
+- Work on exactly one subphase at a time.
+- Each Cursor prompt must identify the exact subphase and task IDs.
+- Cursor must inspect relevant existing files before changing them.
 - Cursor must not implement future subphases.
-- Each subphase should be small enough to target approximately 1–3% Cursor plan usage where practical.
-- Cursor reports changed files, implementation details, checks performed, and remaining issues.
-- Cursor marks the current subphase `[x]` when implementation is complete, but this means **implemented and awaiting review**, not approved.
-- After review, an unsuccessful subphase is returned to `[ ]`; an accepted subphase remains `[x]`.
-- The Product Owner commits and pushes accepted work.
-- Do not use real customer documents or external AI services without explicit approval.
-- Use synthetic demonstration data during initial prototype development.
-- Do not add features that are not described in the current subphase.
+- Cursor must not silently change architecture decisions.
+- Cursor must not perform unrelated refactoring.
+- Cursor must not install dependencies without a clear requirement.
+- Cursor must not commit, push, deploy, or change repository settings.
+- Cursor must report changed files, checks performed, results, and unresolved issues.
+- Cursor must stop after completing the authorised task.
 
-## Product target
+The Product Owner authorises each subphase.
 
-Order Desk is a web application that helps a B2B distributor convert incoming customer orders into structured order drafts.
+ChatGPT prepares implementation prompts, reviews changes, checks acceptance criteria, and recommends the next task.
 
-Target workflow:
+## 2.2 Task size
 
-1. Upload a PDF or XLSX order document.
-2. Create an order intake record.
-3. Extract order header and line-item data.
-4. Match products against a catalogue.
-5. Identify missing, uncertain, or conflicting values.
-6. Allow an employee to inspect and correct the order.
-7. Require explicit employee approval.
-8. Export the approved order as a customer-agreed CSV file.
+The preferred Cursor task is one independently reviewable change.
 
-The ERP remains the authoritative system. Direct ERP integration is outside the first MVP.
+Target approximately 1–3% Cursor plan usage where practical. This is a target, not a guarantee.
 
----
+If a task requires several independent changes, split it before implementation.
 
-# Phase 0 — Project baseline and technical decisions
+Do not split a logically atomic change merely to achieve an arbitrary percentage.
 
-**Goal:** Prepare the repository and agree on the initial implementation foundation.
+## 2.3 Progress statuses
 
-- [ ] 0.1 — Review repository structure and current documentation
-- [ ] 0.2 — Confirm frontend framework and project tooling
-- [ ] 0.3 — Confirm backend framework and API approach
-- [ ] 0.4 — Confirm initial database and file-storage approach
-- [ ] 0.5 — Define prototype environment and synthetic demo data
-- [ ] 0.6 — Approve the initial technical foundation
+Use the following statuses:
 
-**Deliverable:** Approved technical baseline.
+- `[ ]` NOT STARTED
+- `[R]` READY
+- `[~]` IN PROGRESS
+- `[V]` IN REVIEW
+- `[x]` APPROVED
+- `[B]` BLOCKED
+- `[D]` DEFERRED
 
-**Exit criteria:** The implementation stack and initial development approach are documented. No customer data is involved.
+Cursor may report a task as implemented, but only the Product Owner can accept it.
 
-# Phase 1 — Application foundation
+A checkbox marked `[x]` means the work has been reviewed and accepted, not merely generated by Cursor.
 
-**Goal:** Create the actual application repository structure and make the application runnable.
+## 2.4 General Definition of Done
 
-- [ ] 1.1 — Initialize frontend application with Vue 3 and TypeScript
-- [ ] 1.2 — Configure Vite, linting, formatting, and type checking
-- [ ] 1.3 — Configure application routing
-- [ ] 1.4 — Create the initial application folder structure
-- [ ] 1.5 — Configure environment variables and development settings
-- [ ] 1.6 — Create the initial application entry point
-- [ ] 1.7 — Verify the application build
+A subphase is complete only when:
 
-**Deliverable:** Running frontend application foundation.
+1. Its authorised tasks are implemented.
+2. The implementation follows the approved architecture.
+3. Relevant acceptance criteria pass.
+4. Relevant tests or manual checks have been performed.
+5. No unrelated files have been modified without justification.
+6. Known limitations are documented.
+7. The actual code diff has been reviewed.
+8. The Product Owner accepts the result.
 
-# Phase 2 — UI foundation and application layout
+## 2.5 Data safety
 
-**Goal:** Create the visual foundation of Order Desk.
+During initial implementation:
 
-- [ ] 2.1 — Define design tokens and typography
-- [ ] 2.2 — Create the main application layout
-- [ ] 2.3 — Build sidebar navigation
-- [ ] 2.4 — Build the application header
-- [ ] 2.5 — Create reusable buttons, inputs, badges, and cards
-- [ ] 2.6 — Define responsive layout behaviour
-- [ ] 2.7 — Create empty, loading, and error states
+- use synthetic data only;
+- do not use real customer documents;
+- do not use real customer catalogues;
+- do not send document contents to external AI providers;
+- do not expose secrets in source control;
+- do not place document contents in general application logs.
 
-**Deliverable:** Consistent application interface and navigation.
+Real customer data and external AI processing require separate approval gates.
 
-# Phase 3 — Dashboard and order management UI
+## 2.6 Engineering principles
 
-**Goal:** Make the application look and behave like an order-processing workspace.
-
-- [ ] 3.1 — Create dashboard page
-- [ ] 3.2 — Define order status model and status labels
-- [ ] 3.3 — Create orders overview page
-- [ ] 3.4 — Build orders table
-- [ ] 3.5 — Add search and status filtering
-- [ ] 3.6 — Add sorting and pagination where needed
-- [ ] 3.7 — Create synthetic order fixtures
-- [ ] 3.8 — Connect the interface to local demonstration data
-
-**Deliverable:** Interactive dashboard and orders list using synthetic data.
-
-# Phase 4 — Order details and review interface
-
-**Goal:** Build the central employee workflow before implementing document extraction.
-
-- [ ] 4.1 — Create order details page
-- [ ] 4.2 — Build order header information section
-- [ ] 4.3 — Build line-items table
-- [ ] 4.4 — Create editable order fields
-- [ ] 4.5 — Add missing-field and warning indicators
-- [ ] 4.6 — Build source-document preview placeholder
-- [ ] 4.7 — Add product selection interface
-- [ ] 4.8 — Implement review state interactions using demo data
-
-**Deliverable:** A functional order-review experience.
-
-# Phase 5 — Backend and core data model
-
-**Goal:** Introduce persistent application data and a backend API.
-
-- [ ] 5.1 — Initialize the selected Python backend
-- [ ] 5.2 — Configure application settings and environment
-- [ ] 5.3 — Configure PostgreSQL connection
-- [ ] 5.4 — Define the initial database schema
-- [ ] 5.5 — Implement order and line-item models
-- [ ] 5.6 — Implement database migrations
-- [ ] 5.7 — Create order API endpoints
-- [ ] 5.8 — Connect frontend orders list to the API
-- [ ] 5.9 — Connect order details page to the API
-
-**Deliverable:** Persistent orders and a working frontend/backend connection.
-
-# Phase 6 — Document intake and extraction
-
-**Goal:** Accept supported order documents and convert them into structured data.
-
-- [ ] 6.1 — Define document intake and processing contracts
-- [ ] 6.2 — Implement document upload endpoint
-- [ ] 6.3 — Validate file types and file sizes
-- [ ] 6.4 — Store uploaded files using the approved storage approach
-- [ ] 6.5 — Create document processing states
-- [ ] 6.6 — Implement PDF text extraction for selected formats
-- [ ] 6.7 — Implement XLSX parsing
-- [ ] 6.8 — Normalize extracted order header fields
-- [ ] 6.9 — Normalize extracted line items
-- [ ] 6.10 — Validate extracted data and expose missing fields
-- [ ] 6.11 — Connect upload and processing results to the UI
-
-**Deliverable:** Uploading supported documents and producing structured order drafts.
-
-**Important:** Begin with approved synthetic or otherwise explicitly authorised test documents. OCR and external LLM processing are separate decisions, not automatic requirements.
-
-# Phase 7 — Product catalogue and matching
-
-**Goal:** Match incoming order line items against a customer's product catalogue.
-
-- [ ] 7.1 — Define catalogue data model
-- [ ] 7.2 — Implement catalogue import
-- [ ] 7.3 — Create catalogue overview interface
-- [ ] 7.4 — Implement exact SKU matching
-- [ ] 7.5 — Implement deterministic description-based matching where justified
-- [ ] 7.6 — Return multiple candidates for ambiguous matches
-- [ ] 7.7 — Expose matching evidence and unresolved cases
-- [ ] 7.8 — Allow employees to select the correct catalogue item
-- [ ] 7.9 — Preserve human-confirmed product mappings
-
-**Deliverable:** Catalogue matching with visible uncertainty and human resolution.
-
-# Phase 8 — Validation, correction, and approval
-
-**Goal:** Make order review safe and auditable.
-
-- [ ] 8.1 — Define mandatory order fields
-- [ ] 8.2 — Implement order-level validation
-- [ ] 8.3 — Implement line-item validation
-- [ ] 8.4 — Prevent approval when blocking errors remain
-- [ ] 8.5 — Preserve original extracted values and human corrections
-- [ ] 8.6 — Implement explicit employee approval
-- [ ] 8.7 — Implement order state transitions
-- [ ] 8.8 — Record approval and correction history
-- [ ] 8.9 — Verify that reprocessing cannot silently overwrite corrections
-
-**Deliverable:** A controlled order-review and approval workflow.
-
-# Phase 9 — CSV export and MVP completion
-
-**Goal:** Produce an approved order in the format required by the pilot customer.
-
-- [ ] 9.1 — Define configurable CSV export structure
-- [ ] 9.2 — Implement export validation
-- [ ] 9.3 — Generate CSV for approved orders
-- [ ] 9.4 — Implement CSV download
-- [ ] 9.5 — Record export status
-- [ ] 9.6 — Prevent export of unapproved or invalid orders
-- [ ] 9.7 — Test the complete workflow from upload to CSV
-- [ ] 9.8 — Verify error handling and recovery paths
-- [ ] 9.9 — Complete MVP acceptance review
-
-**Deliverable:** End-to-end MVP workflow.
-
-# Phase 10 — Pilot readiness and deployment
-
-**Goal:** Prepare the validated application for a controlled customer pilot.
-
-- [ ] 10.1 — Implement approved authentication requirements
-- [ ] 10.2 — Review access control and file access boundaries
-- [ ] 10.3 — Review secrets and environment configuration
-- [ ] 10.4 — Define retention and deletion behaviour
-- [ ] 10.5 — Configure production logging and monitoring
-- [ ] 10.6 — Prepare backup and recovery approach
-- [ ] 10.7 — Verify hosting region and approved data-processing setup
-- [ ] 10.8 — Prepare deployment configuration
-- [ ] 10.9 — Run pilot-readiness review
-- [ ] 10.10 — Obtain explicit approval before deployment and customer-data processing
-
-**Deliverable:** Pilot-ready application with documented limitations and operating procedures.
+- Prefer a modular monolith over microservices.
+- Keep frontend and backend responsibilities clearly separated.
+- Use explicit API contracts.
+- Use database migrations for schema changes.
+- Validate data on the backend, not only in the frontend.
+- Keep extracted, suggested, and human-confirmed values distinguishable.
+- Preserve the original source document.
+- Make processing operations safe against accidental duplication.
+- Make approval and export rules enforceable by the backend.
+- Add tests alongside critical business rules.
+- Do not introduce Redis, Celery, queues, or other infrastructure without a demonstrated requirement.
 
 ---
 
-## Optional AI enhancement — separate approval gate
+# 3. Phase overview
 
-AI assistance is not a prerequisite for building the initial interface, order workflow, deterministic parsing, or validation.
+| Phase | Name | Main outcome | Delivery level |
+|---|---|---|---|
+| 0 | Architecture and implementation baseline | Approved technical decisions and contracts | Before coding |
+| 1 | Repository and application foundation | Runnable frontend and backend | Prototype |
+| 2 | Domain model and lifecycle | Persistent core entities and explicit order states | Prototype |
+| 3 | API-backed order workspace | Real order list and detail views | Prototype |
+| 4 | Review and correction interface | Editable order data and visible uncertainty | Prototype |
+| 5 | Document intake and source inspection | Upload, storage, retrieval, and preview | Prototype |
+| 6 | Deterministic document extraction | Initial PDF/XLSX parsing | Prototype |
+| 7 | Catalogue and customer mapping | Product matching and customer-specific identifiers | Prototype |
+| 8 | Validation, approval, and audit | Safe approval workflow | Prototype / MVP |
+| 9 | CSV export | Controlled and repeatable CSV generation | Prototype / MVP |
+| 10 | End-to-end integration and quality | Reliable complete workflow | MVP |
+| 11 | Operational controls | Error visibility, deletion, and logging | MVP |
+| 12 | Authentication and access control | Protected shared application | MVP / Pilot |
+| 13 | Pilot readiness | Customer-specific and operational readiness | Pilot |
+| 14 | Optional OCR and AI evaluation | Evidence-based advanced extraction | Separate approval |
 
-After testing deterministic extraction and matching, evaluate whether AI is justified:
+---
 
-- [ ] AI-1 — Define the exact extraction problem that deterministic parsing cannot solve
-- [ ] AI-2 — Approve provider, data flow, and test-data handling
-- [ ] AI-3 — Define strict structured-output schema
-- [ ] AI-4 — Run a controlled comparison against manually verified ground truth
-- [ ] AI-5 — Evaluate field-level errors, latency, and cost
-- [ ] AI-6 — Integrate only if results justify the additional complexity
+# Phase 0 — Architecture and implementation baseline
 
-AI output must always be validated and presented as untrusted data until confirmed.
+**Goal:** Resolve the technical decisions that would otherwise cause expensive changes during implementation.
 
-## Progress tracking
+**Dependencies:** Current project documentation and Product Owner review.
 
-A checkbox marked `[x]` means Cursor has implemented the subphase and submitted it for review. It does not by itself mean the work has been accepted.
+**Deliverable:** Approved architecture and implementation contracts.
 
-A phase is complete only after all its subphases have been reviewed and accepted.
+**Important:** No application implementation begins until Phase 0 is approved. Documentation changes and technical investigation are allowed.
 
-**Current state:**
-- Completed phases: 0
-- Current phase: 0 — Project baseline and technical decisions
-- Current subphase: 0.1 — Repository review
+## Subphase 0.1 — Reconcile product and technical requirements
+
+**Goal:** Establish one consistent implementation baseline.
+
+Tasks:
+
+- [ ] 0.1.1 — Review the current MVP scope and identify every functional requirement.
+- [ ] 0.1.2 — Map each MVP requirement to a planned implementation phase.
+- [ ] 0.1.3 — Identify requirements that depend on customer-specific evidence.
+- [ ] 0.1.4 — Separate prototype behaviour from functional MVP and pilot requirements.
+- [ ] 0.1.5 — Record implementation blockers and unresolved decisions.
+
+**Acceptance criteria:**
+
+- Every MVP requirement has a corresponding implementation location or an explicit deferred status.
+- Prototype assumptions are not represented as confirmed customer requirements.
+- No mandatory MVP requirement is silently omitted.
+
+## Subphase 0.2 — Approve the frontend foundation
+
+**Goal:** Select the frontend framework and development tooling.
+
+Tasks:
+
+- [ ] 0.2.1 — Evaluate Vue 3 with TypeScript as the primary frontend candidate.
+- [ ] 0.2.2 — Confirm the build tool and package manager.
+- [ ] 0.2.3 — Confirm routing and component organisation approach.
+- [ ] 0.2.4 — Define frontend linting, formatting, and type-checking requirements.
+- [ ] 0.2.5 — Record the approved frontend decisions in the architecture decision log.
+
+**Acceptance criteria:**
+
+- The frontend stack is explicitly approved.
+- No competing framework remains implicitly active.
+- Tooling decisions are documented.
+
+## Subphase 0.3 — Approve the backend foundation
+
+**Goal:** Select the backend framework and API approach.
+
+Tasks:
+
+- [ ] 0.3.1 — Compare FastAPI and Django against the project's requirements.
+- [ ] 0.3.2 — Decide whether the application uses a REST API.
+- [ ] 0.3.3 — Define the backend module and responsibility boundaries.
+- [ ] 0.3.4 — Decide how API schemas and validation are represented.
+- [ ] 0.3.5 — Record the approved backend decisions.
+
+**Acceptance criteria:**
+
+- One backend framework is approved.
+- API conventions and validation approach are documented.
+- The choice supports persistent order management and document processing.
+
+## Subphase 0.4 — Approve persistence and file storage
+
+**Goal:** Define how application data and original documents are stored.
+
+Tasks:
+
+- [ ] 0.4.1 — Confirm PostgreSQL or another explicitly approved database.
+- [ ] 0.4.2 — Define the development database approach.
+- [ ] 0.4.3 — Decide how database migrations are managed.
+- [ ] 0.4.4 — Decide whether initial document storage is local filesystem or object storage.
+- [ ] 0.4.5 — Define the storage abstraction required to avoid coupling business logic to one provider.
+- [ ] 0.4.6 — Record the decisions and their limitations.
+
+**Acceptance criteria:**
+
+- Database and document storage choices are explicit.
+- Development setup is reproducible.
+- Original files are not stored as large binary objects in ordinary order records unless explicitly justified.
+
+## Subphase 0.5 — Define the domain model and field contracts
+
+**Goal:** Define the core business entities before implementation.
+
+Tasks:
+
+- [ ] 0.5.1 — Define the Order entity and its required header fields.
+- [ ] 0.5.2 — Define the OrderLine entity and its field types.
+- [ ] 0.5.3 — Define the Document entity and its relationship to an order.
+- [ ] 0.5.4 — Define Customer and ShipTo entities or the approved initial representation.
+- [ ] 0.5.5 — Define Product and customer-specific SKU mapping.
+- [ ] 0.5.6 — Define field provenance and human-confirmed value representation.
+- [ ] 0.5.7 — Define nullable, optional, and unresolved field behaviour.
+- [ ] 0.5.8 — Define date, decimal, quantity, and unit representation.
+- [ ] 0.5.9 — Document the initial synthetic demonstration field dictionary.
+
+**Acceptance criteria:**
+
+- Core entities and relationships are documented.
+- Data types and nullability are explicit.
+- Extracted and human-confirmed values cannot be confused.
+- The model supports customer-specific product identifiers.
+
+## Subphase 0.6 — Define order and document state machines
+
+**Goal:** Prevent inconsistent order lifecycle behaviour.
+
+Tasks:
+
+- [ ] 0.6.1 — Define the allowed order statuses.
+- [ ] 0.6.2 — Define the allowed document-processing statuses.
+- [ ] 0.6.3 — Define valid order status transitions.
+- [ ] 0.6.4 — Define the conditions required for approval.
+- [ ] 0.6.5 — Define the conditions required for export.
+- [ ] 0.6.6 — Define how failed and retried processing affects the order.
+- [ ] 0.6.7 — Define whether an exported order can be re-exported and how this is recorded.
+- [ ] 0.6.8 — Record the state machine and transition rules.
+
+**Acceptance criteria:**
+
+- Every transition is explicit.
+- Invalid transitions are rejected by the backend.
+- Approval and export are separate states and operations.
+- Reprocessing cannot silently change an approved order.
+
+## Subphase 0.7 — Define provenance and audit requirements
+
+**Goal:** Ensure that corrections and approvals are traceable.
+
+Tasks:
+
+- [ ] 0.7.1 — Define the distinction between source, extracted, suggested, and confirmed values.
+- [ ] 0.7.2 — Define how source document references are associated with extracted fields.
+- [ ] 0.7.3 — Define the minimum correction-history event structure.
+- [ ] 0.7.4 — Define approval-history fields, including actor identity when authentication is enabled.
+- [ ] 0.7.5 — Define how reprocessing and extraction versions are represented.
+- [ ] 0.7.6 — Define deletion behaviour without silently destroying required audit evidence.
+
+**Acceptance criteria:**
+
+- Provenance is part of the initial data design, not an afterthought.
+- Human changes can be distinguished from extraction output.
+- Approval history can identify the responsible user in authenticated usage.
+- Deletion and audit requirements are not contradictory.
+
+## Subphase 0.8 — Define API and error contracts
+
+**Goal:** Agree how the frontend communicates with the backend.
+
+Tasks:
+
+- [ ] 0.8.1 — Define the initial API resource structure.
+- [ ] 0.8.2 — Define order-list and order-detail response contracts.
+- [ ] 0.8.3 — Define order-update request contracts.
+- [ ] 0.8.4 — Define document-upload and document-retrieval contracts.
+- [ ] 0.8.5 — Define validation-error response structure.
+- [ ] 0.8.6 — Define processing-error response structure.
+- [ ] 0.8.7 — Define pagination, filtering, and sorting conventions for the order list.
+- [ ] 0.8.8 — Document the initial API contract.
+
+**Acceptance criteria:**
+
+- Frontend and backend use explicit data contracts.
+- Errors are represented consistently.
+- The frontend does not depend on undocumented backend implementation details.
+
+## Subphase 0.9 — Define processing and export contracts
+
+**Goal:** Avoid ambiguous behaviour in document parsing and CSV generation.
+
+Tasks:
+
+- [ ] 0.9.1 — Define the initial supported synthetic PDF document layout.
+- [ ] 0.9.2 — Define the initial supported synthetic XLSX layout.
+- [ ] 0.9.3 — Define the initial demonstration field dictionary and required-field policy.
+- [ ] 0.9.4 — Define decimal, date, quantity, and unit normalization rules.
+- [ ] 0.9.5 — Define the demonstration CSV schema.
+- [ ] 0.9.6 — Define CSV encoding, delimiter, header, decimal, and date conventions.
+- [ ] 0.9.7 — Mark customer-specific CSV requirements as unresolved until validated.
+
+**Acceptance criteria:**
+
+- Synthetic input and output formats are reproducible.
+- Parsing does not depend on unspecified assumptions.
+- Demonstration CSV is explicitly distinguished from a future customer-specific export.
+
+## Subphase 0.10 — Approve architecture baseline
+
+**Goal:** Consolidate all decisions into one approved technical baseline.
+
+Tasks:
+
+- [ ] 0.10.1 — Create or update `docs/13_ARCHITECTURE_DECISIONS.md`.
+- [ ] 0.10.2 — Document the approved frontend, backend, database, and storage choices.
+- [ ] 0.10.3 — Document the initial domain model and state machine.
+- [ ] 0.10.4 — Document API and processing contracts.
+- [ ] 0.10.5 — Record unresolved decisions and their consequences.
+- [ ] 0.10.6 — Obtain explicit Product Owner approval to begin Phase 1.
+
+**Acceptance criteria:**
+
+- The architecture baseline is internally consistent.
+- Open decisions are visible.
+- Product Owner approval is recorded.
+- Implementation can begin without relying on contradictory documentation.
+
+---
+
+# Phase 1 — Repository and application foundation
+
+**Goal:** Create a reproducible development environment and runnable frontend/backend applications.
+
+**Dependencies:** Phase 0 approved.
+
+**Deliverable:** Running application foundation.
+
+## Subphase 1.1 — Establish repository structure
+
+Tasks:
+
+- [ ] 1.1.1 — Inspect the repository and confirm the existing documentation structure.
+- [ ] 1.1.2 — Define the application source directories according to the approved architecture.
+- [ ] 1.1.3 — Define the frontend and backend project boundaries.
+- [ ] 1.1.4 — Add only the minimal required project configuration files.
+- [ ] 1.1.5 — Document the local development commands.
+
+**Acceptance criteria:** The repository has a clear and documented application structure without unnecessary scaffolding.
+
+## Subphase 1.2 — Initialize frontend
+
+Tasks:
+
+- [ ] 1.2.1 — Initialize the approved frontend framework.
+- [ ] 1.2.2 — Configure TypeScript.
+- [ ] 1.2.3 — Configure the approved build tool.
+- [ ] 1.2.4 — Configure the package scripts.
+- [ ] 1.2.5 — Verify the initial frontend build.
+
+**Acceptance criteria:** The frontend installs, starts, and builds using documented commands.
+
+## Subphase 1.3 — Initialize backend
+
+Tasks:
+
+- [ ] 1.3.1 — Initialize the approved Python backend.
+- [ ] 1.3.2 — Configure the application entry point.
+- [ ] 1.3.3 — Configure environment-based settings.
+- [ ] 1.3.4 — Add a minimal health endpoint.
+- [ ] 1.3.5 — Verify the backend starts successfully.
+
+**Acceptance criteria:** The backend starts reliably and exposes a working health endpoint.
+
+## Subphase 1.4 — Configure development tooling
+
+Tasks:
+
+- [ ] 1.4.1 — Configure frontend linting and formatting.
+- [ ] 1.4.2 — Configure backend formatting and linting.
+- [ ] 1.4.3 — Configure frontend type checking.
+- [ ] 1.4.4 — Configure the minimal backend test runner.
+- [ ] 1.4.5 — Document the relevant quality-check commands.
+
+**Acceptance criteria:** The project has reproducible quality checks without unrelated tooling.
+
+## Subphase 1.5 — Configure frontend/backend connectivity
+
+Tasks:
+
+- [ ] 1.5.1 — Configure the frontend API base URL.
+- [ ] 1.5.2 — Configure local cross-origin access if required.
+- [ ] 1.5.3 — Implement a minimal frontend API client.
+- [ ] 1.5.4 — Connect the frontend to the backend health endpoint.
+- [ ] 1.5.5 — Display a meaningful connection error when the backend is unavailable.
+
+**Acceptance criteria:** The frontend can communicate with the backend and handles an unavailable backend clearly.
+
+---
+
+# Phase 2 — Domain model and lifecycle
+
+**Goal:** Implement persistent core entities and enforce the approved lifecycle rules.
+
+**Dependencies:** Phase 1 and approved Phase 0 contracts.
+
+**Deliverable:** Working backend domain foundation.
+
+## Subphase 2.1 — Configure database
+
+Tasks:
+
+- [ ] 2.1.1 — Configure the approved database connection.
+- [ ] 2.1.2 — Configure database environment variables.
+- [ ] 2.1.3 — Configure migration tooling.
+- [ ] 2.1.4 — Create the initial database migration.
+- [ ] 2.1.5 — Verify migration and rollback behaviour in development.
+
+**Acceptance criteria:** Database setup and migrations work reproducibly.
+
+## Subphase 2.2 — Implement core customer and product entities
+
+Tasks:
+
+- [ ] 2.2.1 — Implement the Customer model.
+- [ ] 2.2.2 — Implement the ShipTo or delivery-address representation.
+- [ ] 2.2.3 — Implement the Product model.
+- [ ] 2.2.4 — Implement customer-specific SKU mapping.
+- [ ] 2.2.5 — Add relevant database constraints and indexes.
+
+**Acceptance criteria:** Customers, delivery destinations, products, and customer-specific identifiers can be stored without ambiguous relationships.
+
+## Subphase 2.3 — Implement order entities
+
+Tasks:
+
+- [ ] 2.3.1 — Implement the Order model.
+- [ ] 2.3.2 — Implement the OrderLine model.
+- [ ] 2.3.3 — Implement order-to-customer relationships.
+- [ ] 2.3.4 — Implement order-to-document relationships.
+- [ ] 2.3.5 — Add decimal, date, quantity, and unit constraints.
+- [ ] 2.3.6 — Add database constraints for core invariants.
+
+**Acceptance criteria:** An order and its lines can be persisted with the approved data types and relationships.
+
+## Subphase 2.4 — Implement document and processing entities
+
+Tasks:
+
+- [ ] 2.4.1 — Implement the Document record.
+- [ ] 2.4.2 — Implement the document-processing status representation.
+- [ ] 2.4.3 — Implement the ProcessingError record.
+- [ ] 2.4.4 — Associate processing attempts with the relevant document.
+- [ ] 2.4.5 — Ensure error records do not store raw document contents.
+
+**Acceptance criteria:** Uploaded documents and their processing outcomes can be represented independently of the order UI.
+
+## Subphase 2.5 — Implement provenance and audit entities
+
+Tasks:
+
+- [ ] 2.5.1 — Implement the field provenance representation.
+- [ ] 2.5.2 — Implement the correction-history record.
+- [ ] 2.5.3 — Implement the approval-history record.
+- [ ] 2.5.4 — Implement extraction version or processing-attempt references.
+- [ ] 2.5.5 — Add the required actor reference, allowing the defined local prototype mode.
+- [ ] 2.5.6 — Verify that audit records remain consistent when order data changes.
+
+**Acceptance criteria:** Extracted values, human corrections, and approval events can be distinguished and traced.
+
+## Subphase 2.6 — Implement order state machine
+
+Tasks:
+
+- [ ] 2.6.1 — Implement the approved order status values.
+- [ ] 2.6.2 — Implement the allowed state transitions.
+- [ ] 2.6.3 — Reject invalid state transitions.
+- [ ] 2.6.4 — Implement document-processing status transitions.
+- [ ] 2.6.5 — Add tests for valid and invalid transitions.
+
+**Acceptance criteria:** The backend enforces the documented lifecycle. Invalid transitions cannot be introduced through API calls.
+
+---
+
+# Phase 3 — API-backed order workspace
+
+**Goal:** Build the first usable application workflow using real backend data.
+
+**Dependencies:** Phase 2.
+
+**Deliverable:** Working order list and order details connected to persistent storage.
+
+## Subphase 3.1 — Define and implement order-list API
+
+Tasks:
+
+- [ ] 3.1.1 — Implement the order-list endpoint.
+- [ ] 3.1.2 — Implement pagination according to the approved API contract.
+- [ ] 3.1.3 — Implement status filtering.
+- [ ] 3.1.4 — Implement search over the approved initial fields.
+- [ ] 3.1.5 — Add API tests for list and filtering behaviour.
+
+**Acceptance criteria:** The API returns persistent orders with consistent filtering and pagination.
+
+## Subphase 3.2 — Implement order-detail API
+
+Tasks:
+
+- [ ] 3.2.1 — Implement the order-detail endpoint.
+- [ ] 3.2.2 — Include order header fields.
+- [ ] 3.2.3 — Include line items.
+- [ ] 3.2.4 — Include order and processing statuses.
+- [ ] 3.2.5 — Include relevant document references and warnings.
+- [ ] 3.2.6 — Add API tests for order-detail responses.
+
+**Acceptance criteria:** The frontend can retrieve a complete order representation from the backend.
+
+## Subphase 3.3 — Create application layout
+
+Tasks:
+
+- [ ] 3.3.1 — Define initial typography and design tokens.
+- [ ] 3.3.2 — Build the main application shell.
+- [ ] 3.3.3 — Build primary navigation.
+- [ ] 3.3.4 — Build the application header.
+- [ ] 3.3.5 — Implement the initial responsive layout.
+
+**Acceptance criteria:** The application has a consistent, usable layout on desktop and narrower screens.
+
+## Subphase 3.4 — Build API-backed orders page
+
+Tasks:
+
+- [ ] 3.4.1 — Implement the orders page.
+- [ ] 3.4.2 — Implement the orders table or approved list representation.
+- [ ] 3.4.3 — Display order identifiers, customer, date, and status.
+- [ ] 3.4.4 — Connect the page to the real order-list API.
+- [ ] 3.4.5 — Implement loading, empty, and error states.
+
+**Acceptance criteria:** The orders page displays actual backend data rather than hardcoded fixtures.
+
+## Subphase 3.5 — Add order search and filtering
+
+Tasks:
+
+- [ ] 3.5.1 — Connect search input to the API.
+- [ ] 3.5.2 — Connect status filtering to the API.
+- [ ] 3.5.3 — Preserve filter state during normal page interactions.
+- [ ] 3.5.4 — Handle empty search results.
+- [ ] 3.5.5 — Verify filtering against synthetic database records.
+
+**Acceptance criteria:** Search and filtering work against persisted data.
+
+## Subphase 3.6 — Build order details page
+
+Tasks:
+
+- [ ] 3.6.1 — Implement order-detail routing.
+- [ ] 3.6.2 — Load the order by its identifier.
+- [ ] 3.6.3 — Display order header information.
+- [ ] 3.6.4 — Display line items.
+- [ ] 3.6.5 — Display current order status.
+- [ ] 3.6.6 — Implement loading, not-found, and error states.
+
+**Acceptance criteria:** An order can be opened from the list and displayed using real backend data.
+
+---
+
+# Phase 4 — Review and correction interface
+
+**Goal:** Allow an employee to review and correct structured order data.
+
+**Dependencies:** Phase 3 and provenance model from Phase 2.
+
+**Deliverable:** Working review interface connected to persistent data.
+
+## Subphase 4.1 — Implement order-field editing API
+
+Tasks:
+
+- [ ] 4.1.1 — Define the order-header update contract.
+- [ ] 4.1.2 — Implement backend validation for editable header fields.
+- [ ] 4.1.3 — Persist approved header-field corrections.
+- [ ] 4.1.4 — Record correction-history events.
+- [ ] 4.1.5 — Add tests for valid and invalid updates.
+
+**Acceptance criteria:** Header corrections persist and produce traceable history.
+
+## Subphase 4.2 — Implement line-item editing API
+
+Tasks:
+
+- [ ] 4.2.1 — Define the line-item update contract.
+- [ ] 4.2.2 — Implement line-item field validation.
+- [ ] 4.2.3 — Implement line-item updates.
+- [ ] 4.2.4 — Record correction-history events.
+- [ ] 4.2.5 — Add tests for line-item updates.
+
+**Acceptance criteria:** Line-item corrections persist without corrupting other order data.
+
+## Subphase 4.3 — Build editable order header
+
+Tasks:
+
+- [ ] 4.3.1 — Implement editable order-header fields.
+- [ ] 4.3.2 — Display original and current values where relevant.
+- [ ] 4.3.3 — Display field provenance.
+- [ ] 4.3.4 — Connect changes to the backend update API.
+- [ ] 4.3.5 — Display save success and failure states.
+
+**Acceptance criteria:** An employee can edit and save header values while seeing whether values were extracted or confirmed.
+
+## Subphase 4.4 — Build editable line-item table
+
+Tasks:
+
+- [ ] 4.4.1 — Implement editable line-item cells.
+- [ ] 4.4.2 — Implement quantity and unit editing.
+- [ ] 4.4.3 — Implement product-description editing where allowed.
+- [ ] 4.4.4 — Connect edits to the backend.
+- [ ] 4.4.5 — Display field-level validation errors.
+- [ ] 4.4.6 — Prevent accidental loss of unsaved changes.
+
+**Acceptance criteria:** Line items can be corrected safely and validation feedback is clear.
+
+## Subphase 4.5 — Implement warning and uncertainty indicators
+
+Tasks:
+
+- [ ] 4.5.1 — Define the frontend representation of blocking errors and warnings.
+- [ ] 4.5.2 — Display missing required values.
+- [ ] 4.5.3 — Display unresolved customer or product matches.
+- [ ] 4.5.4 — Distinguish warnings from approval-blocking errors.
+- [ ] 4.5.5 — Ensure warning state refreshes after corrections.
+
+**Acceptance criteria:** Unresolved values are visible and cannot be mistaken for confirmed data.
+
+---
+
+# Phase 5 — Document intake and source inspection
+
+**Goal:** Upload supported documents, preserve originals, and allow employees to inspect the source.
+
+**Dependencies:** Phase 2, Phase 3, and approved storage decisions.
+
+**Deliverable:** Working document intake and source inspection.
+
+## Subphase 5.1 — Implement document storage service
+
+Tasks:
+
+- [ ] 5.1.1 — Implement the approved storage adapter.
+- [ ] 5.1.2 — Define deterministic internal file identifiers.
+- [ ] 5.1.3 — Implement file persistence.
+- [ ] 5.1.4 — Implement file retrieval by internal identifier.
+- [ ] 5.1.5 — Add tests for storage and retrieval.
+
+**Acceptance criteria:** Original files can be stored and retrieved through the application service without exposing arbitrary filesystem paths.
+
+## Subphase 5.2 — Implement upload API
+
+Tasks:
+
+- [ ] 5.2.1 — Implement the document-upload endpoint.
+- [ ] 5.2.2 — Validate supported file extensions and actual content types.
+- [ ] 5.2.3 — Enforce an explicit maximum file size.
+- [ ] 5.2.4 — Create the document record.
+- [ ] 5.2.5 — Associate the document with a new or existing order according to the approved workflow.
+- [ ] 5.2.6 — Add upload API tests.
+
+**Acceptance criteria:** Only supported files within configured limits can be accepted.
+
+## Subphase 5.3 — Implement secure document retrieval
+
+Tasks:
+
+- [ ] 5.3.1 — Implement the document retrieval endpoint.
+- [ ] 5.3.2 — Verify the requested document exists.
+- [ ] 5.3.3 — Prevent access through arbitrary file paths or user-supplied storage keys.
+- [ ] 5.3.4 — Return the correct content type and safe response headers.
+- [ ] 5.3.5 — Add retrieval tests.
+
+**Acceptance criteria:** The original document can be retrieved through a controlled application endpoint.
+
+## Subphase 5.4 — Build upload interface
+
+Tasks:
+
+- [ ] 5.4.1 — Build the document upload control.
+- [ ] 5.4.2 — Display supported formats and file-size limits.
+- [ ] 5.4.3 — Connect the upload interface to the backend.
+- [ ] 5.4.4 — Display upload progress or processing feedback where supported.
+- [ ] 5.4.5 — Display upload errors clearly.
+
+**Acceptance criteria:** An employee can upload a supported synthetic PDF or XLSX document through the interface.
+
+## Subphase 5.5 — Build original document preview
+
+Tasks:
+
+- [ ] 5.5.1 — Implement the PDF preview component using the approved retrieval endpoint.
+- [ ] 5.5.2 — Implement the XLSX inspection approach selected for the prototype.
+- [ ] 5.5.3 — Display a clear unsupported-preview state when necessary.
+- [ ] 5.5.4 — Connect the preview to the document associated with the current order.
+- [ ] 5.5.5 — Verify that the original document can be inspected alongside extracted order fields.
+
+**Acceptance criteria:** Employees can compare order data with the original uploaded source. A placeholder alone does not satisfy this requirement.
+
+---
+
+# Phase 6 — Deterministic document extraction
+
+**Goal:** Convert the approved synthetic document layouts into structured order data.
+
+**Dependencies:** Phase 0 contracts, Phase 2 entities, and Phase 5 upload.
+
+**Deliverable:** Initial PDF and XLSX extraction without OCR or external AI.
+
+## Subphase 6.1 — Define extraction interfaces
+
+Tasks:
+
+- [ ] 6.1.1 — Define a common extraction result contract.
+- [ ] 6.1.2 — Define extraction metadata and source references.
+- [ ] 6.1.3 — Define extraction failure categories.
+- [ ] 6.1.4 — Define the processing-attempt lifecycle.
+- [ ] 6.1.5 — Add tests for extraction contract validation.
+
+**Acceptance criteria:** PDF and XLSX parsers return a consistent structured representation.
+
+## Subphase 6.2 — Implement PDF text extraction
+
+Tasks:
+
+- [ ] 6.2.1 — Select and configure the approved PDF text-extraction library.
+- [ ] 6.2.2 — Extract text from the selected synthetic PDF layout.
+- [ ] 6.2.3 — Handle empty or unreadable text content.
+- [ ] 6.2.4 — Preserve page and source-position references where feasible.
+- [ ] 6.2.5 — Add tests using synthetic PDF fixtures.
+
+**Acceptance criteria:** The selected text-based synthetic PDF can be read reliably. Scanned-image OCR is not implied.
+
+## Subphase 6.3 — Implement XLSX parsing
+
+Tasks:
+
+- [ ] 6.3.1 — Select and configure the approved spreadsheet parsing library.
+- [ ] 6.3.2 — Read the selected synthetic XLSX structure.
+- [ ] 6.3.3 — Map the defined header fields.
+- [ ] 6.3.4 — Map line-item rows.
+- [ ] 6.3.5 — Handle missing sheets, headers, and malformed values.
+- [ ] 6.3.6 — Add tests using synthetic XLSX fixtures.
+
+**Acceptance criteria:** The selected synthetic XLSX layout can be parsed into the common extraction result.
+
+## Subphase 6.4 — Normalize order header fields
+
+Tasks:
+
+- [ ] 6.4.1 — Normalize customer reference values.
+- [ ] 6.4.2 — Normalize order dates using the approved locale rules.
+- [ ] 6.4.3 — Normalize requested delivery dates.
+- [ ] 6.4.4 — Normalize delivery-address references.
+- [ ] 6.4.5 — Preserve missing and ambiguous values as unresolved.
+- [ ] 6.4.6 — Add tests for normalization edge cases.
+
+**Acceptance criteria:** Header values are normalized without guessing or silently inventing missing data.
+
+## Subphase 6.5 — Normalize line items
+
+Tasks:
+
+- [ ] 6.5.1 — Normalize product descriptions.
+- [ ] 6.5.2 — Normalize customer SKU values.
+- [ ] 6.5.3 — Normalize quantities and decimal representations.
+- [ ] 6.5.4 — Normalize units of measure where unambiguous.
+- [ ] 6.5.5 — Preserve source references for extracted line-item values.
+- [ ] 6.5.6 — Add tests for line-item normalization.
+
+**Acceptance criteria:** Line items use the approved data types and retain traceable source information.
+
+## Subphase 6.6 — Implement processing orchestration
+
+Tasks:
+
+- [ ] 6.6.1 — Implement the initial synchronous processing service.
+- [ ] 6.6.2 — Connect uploaded documents to the correct parser.
+- [ ] 6.6.3 — Persist extraction results.
+- [ ] 6.6.4 — Update document and order processing statuses.
+- [ ] 6.6.5 — Record processing failures without exposing document contents in logs.
+- [ ] 6.6.6 — Add tests for successful and failed processing.
+
+**Acceptance criteria:** A supported uploaded document can be processed into a persistent order draft, and failures remain visible.
+
+## Subphase 6.7 — Connect extraction to the review interface
+
+Tasks:
+
+- [ ] 6.7.1 — Expose extraction results through the order API.
+- [ ] 6.7.2 — Display extracted header values.
+- [ ] 6.7.3 — Display extracted line items.
+- [ ] 6.7.4 — Display unresolved fields and extraction warnings.
+- [ ] 6.7.5 — Display the original document alongside extracted data.
+- [ ] 6.7.6 — Verify that human corrections remain intact after a processing retry.
+
+**Acceptance criteria:** Upload, processing, source inspection, and review work together through real API data.
+
+---
+
+# Phase 7 — Catalogue and customer mapping
+
+**Goal:** Match extracted products to the internal catalogue without hiding uncertainty.
+
+**Dependencies:** Phase 2, Phase 4, and Phase 6.
+
+**Deliverable:** Deterministic catalogue matching and human resolution.
+
+## Subphase 7.1 — Define catalogue import contract
+
+Tasks:
+
+- [ ] 7.1.1 — Define the synthetic catalogue import format.
+- [ ] 7.1.2 — Define required product fields.
+- [ ] 7.1.3 — Define customer-specific SKU mapping fields.
+- [ ] 7.1.4 — Define duplicate and invalid-record behaviour.
+- [ ] 7.1.5 — Document the import contract.
+
+**Acceptance criteria:** The synthetic catalogue has an explicit and testable data format.
+
+## Subphase 7.2 — Implement catalogue import
+
+Tasks:
+
+- [ ] 7.2.1 — Implement catalogue file parsing.
+- [ ] 7.2.2 — Validate imported product records.
+- [ ] 7.2.3 — Persist valid catalogue records.
+- [ ] 7.2.4 — Persist customer-specific SKU mappings.
+- [ ] 7.2.5 — Return clear import errors.
+- [ ] 7.2.6 — Add tests for valid, duplicate, and invalid records.
+
+**Acceptance criteria:** A synthetic catalogue can be imported without silently accepting invalid mappings.
+
+## Subphase 7.3 — Implement exact identifier matching
+
+Tasks:
+
+- [ ] 7.3.1 — Implement exact supplier SKU matching.
+- [ ] 7.3.2 — Implement exact customer SKU mapping.
+- [ ] 7.3.3 — Define precedence when identifiers conflict.
+- [ ] 7.3.4 — Return matching evidence.
+- [ ] 7.3.5 — Add tests for exact, missing, and conflicting matches.
+
+**Acceptance criteria:** Exact matching is deterministic and explainable.
+
+## Subphase 7.4 — Implement ambiguous-match handling
+
+Tasks:
+
+- [ ] 7.4.1 — Define the initial deterministic description-matching rules.
+- [ ] 7.4.2 — Return candidate products where appropriate.
+- [ ] 7.4.3 — Avoid automatic assignment when multiple candidates are ambiguous.
+- [ ] 7.4.4 — Return an explicit unresolved result when no reliable match exists.
+- [ ] 7.4.5 — Add tests for ambiguous and unmatched products.
+
+**Acceptance criteria:** Uncertain matches remain unresolved instead of being silently assigned.
+
+## Subphase 7.5 — Build product resolution interface
+
+Tasks:
+
+- [ ] 7.5.1 — Display the current matching result.
+- [ ] 7.5.2 — Display matching evidence.
+- [ ] 7.5.3 — Display candidate products.
+- [ ] 7.5.4 — Allow the employee to select the correct product.
+- [ ] 7.5.5 — Persist the selected mapping.
+- [ ] 7.5.6 — Preserve the distinction between an automatic match and a human-confirmed match.
+
+**Acceptance criteria:** An employee can resolve an ambiguous product and the decision remains traceable.
+
+---
+
+# Phase 8 — Validation, approval, and audit
+
+**Goal:** Enforce the central business safety rules.
+
+**Dependencies:** Phases 2, 4, 6, and 7.
+
+**Deliverable:** Safe and auditable approval workflow.
+
+## Subphase 8.1 — Implement order-level validation
+
+Tasks:
+
+- [ ] 8.1.1 — Implement the approved required-header-field rules.
+- [ ] 8.1.2 — Validate date and reference formats.
+- [ ] 8.1.3 — Validate customer resolution.
+- [ ] 8.1.4 — Return structured blocking errors and warnings.
+- [ ] 8.1.5 — Add tests for order-level validation.
+
+**Acceptance criteria:** Invalid order headers cannot pass backend validation.
+
+## Subphase 8.2 — Implement line-item validation
+
+Tasks:
+
+- [ ] 8.2.1 — Validate required product identification.
+- [ ] 8.2.2 — Validate quantity values.
+- [ ] 8.2.3 — Validate units of measure.
+- [ ] 8.2.4 — Validate required price fields if enabled by the approved contract.
+- [ ] 8.2.5 — Return field-level errors.
+- [ ] 8.2.6 — Add tests for line-item validation.
+
+**Acceptance criteria:** Invalid or unresolved line items prevent approval when they violate the approved required-field policy.
+
+## Subphase 8.3 — Implement unified approval eligibility
+
+Tasks:
+
+- [ ] 8.3.1 — Implement the backend approval-eligibility service.
+- [ ] 8.3.2 — Combine order-level and line-item validation.
+- [ ] 8.3.3 — Reject approval when blocking errors remain.
+- [ ] 8.3.4 — Return clear reasons when approval is blocked.
+- [ ] 8.3.5 — Add tests for approval eligibility.
+
+**Acceptance criteria:** Approval eligibility is calculated by the backend and cannot be bypassed through frontend manipulation.
+
+## Subphase 8.4 — Implement explicit approval
+
+Tasks:
+
+- [ ] 8.4.1 — Implement the approval endpoint.
+- [ ] 8.4.2 — Enforce valid order-state transitions.
+- [ ] 8.4.3 — Record approval timestamp and actor where available.
+- [ ] 8.4.4 — Prevent duplicate or invalid approval operations.
+- [ ] 8.4.5 — Add tests for approval behaviour.
+
+**Acceptance criteria:** Only eligible orders can be explicitly approved, and approval is recorded.
+
+## Subphase 8.5 — Build approval interface
+
+Tasks:
+
+- [ ] 8.5.1 — Display current approval eligibility.
+- [ ] 8.5.2 — Display blocking errors before approval.
+- [ ] 8.5.3 — Display warnings that do not block approval.
+- [ ] 8.5.4 — Implement explicit approval confirmation.
+- [ ] 8.5.5 — Display the resulting approved state.
+- [ ] 8.5.6 — Handle rejected approval requests.
+
+**Acceptance criteria:** The interface communicates why an order can or cannot be approved.
+
+## Subphase 8.6 — Implement correction and approval history
+
+Tasks:
+
+- [ ] 8.6.1 — Implement the order-history API.
+- [ ] 8.6.2 — Return correction events.
+- [ ] 8.6.3 — Return approval events.
+- [ ] 8.6.4 — Display the order history.
+- [ ] 8.6.5 — Verify that historical events remain consistent after later edits.
+
+**Acceptance criteria:** Employees and reviewers can inspect the relevant history of corrections and approval.
+
+---
+
+# Phase 9 — CSV export
+
+**Goal:** Generate a documented CSV file only for valid and approved orders.
+
+**Dependencies:** Phases 0, 2, and 8.
+
+**Deliverable:** Demonstration CSV export with backend enforcement.
+
+## Subphase 9.1 — Implement export contract
+
+Tasks:
+
+- [ ] 9.1.1 — Define the initial demonstration CSV column mapping.
+- [ ] 9.1.2 — Define column ordering and header names.
+- [ ] 9.1.3 — Define encoding and delimiter.
+- [ ] 9.1.4 — Define decimal and date formatting.
+- [ ] 9.1.5 — Define how empty and optional values are represented.
+- [ ] 9.1.6 — Document the demonstration export contract.
+
+**Acceptance criteria:** CSV output is deterministic and follows the documented schema.
+
+## Subphase 9.2 — Implement export eligibility
+
+Tasks:
+
+- [ ] 9.2.1 — Implement backend export validation.
+- [ ] 9.2.2 — Require explicit approval.
+- [ ] 9.2.3 — Reject orders with blocking validation errors.
+- [ ] 9.2.4 — Define behaviour for previously exported orders.
+- [ ] 9.2.5 — Add tests for allowed and rejected export attempts.
+
+**Acceptance criteria:** The backend prevents export of unapproved or invalid orders.
+
+## Subphase 9.3 — Implement CSV generation
+
+Tasks:
+
+- [ ] 9.3.1 — Implement the CSV serialization service.
+- [ ] 9.3.2 — Apply the documented field mapping.
+- [ ] 9.3.3 — Apply the approved formatting rules.
+- [ ] 9.3.4 — Handle special characters and quoting.
+- [ ] 9.3.5 — Add tests against expected CSV output.
+
+**Acceptance criteria:** Identical approved input produces consistent CSV output.
+
+## Subphase 9.4 — Implement export endpoint and history
+
+Tasks:
+
+- [ ] 9.4.1 — Implement the export endpoint.
+- [ ] 9.4.2 — Return the generated CSV file.
+- [ ] 9.4.3 — Record export timestamp and relevant metadata.
+- [ ] 9.4.4 — Update order export status according to the approved state machine.
+- [ ] 9.4.5 — Add tests for export status and failure behaviour.
+
+**Acceptance criteria:** Export events are traceable and the order status remains consistent.
+
+## Subphase 9.5 — Build export interface
+
+Tasks:
+
+- [ ] 9.5.1 — Display export eligibility.
+- [ ] 9.5.2 — Display blocking reasons.
+- [ ] 9.5.3 — Implement the CSV download action.
+- [ ] 9.5.4 — Display export success and failure states.
+- [ ] 9.5.5 — Display the export status and history.
+
+**Acceptance criteria:** An employee can download an eligible order's CSV and see the resulting export state.
+
+---
+
+# Phase 10 — End-to-end integration and quality
+
+**Goal:** Verify that all application components work together as one coherent workflow.
+
+**Dependencies:** Phases 1–9.
+
+**Deliverable:** Accepted functional MVP workflow using synthetic data.
+
+## Subphase 10.1 — Verify the complete happy path
+
+Tasks:
+
+- [ ] 10.1.1 — Prepare a complete synthetic PDF order scenario.
+- [ ] 10.1.2 — Prepare a complete synthetic XLSX order scenario.
+- [ ] 10.1.3 — Upload and process the PDF scenario.
+- [ ] 10.1.4 — Upload and process the XLSX scenario.
+- [ ] 10.1.5 — Review and correct extracted values.
+- [ ] 10.1.6 — Resolve catalogue matches.
+- [ ] 10.1.7 — Approve the order.
+- [ ] 10.1.8 — Export and inspect the generated CSV.
+
+**Acceptance criteria:** Both supported synthetic workflows complete from upload to CSV without manual database intervention.
+
+## Subphase 10.2 — Verify exception paths
+
+Tasks:
+
+- [ ] 10.2.1 — Test an unknown customer.
+- [ ] 10.2.2 — Test an ambiguous product.
+- [ ] 10.2.3 — Test a missing quantity or unit.
+- [ ] 10.2.4 — Test malformed or unsupported documents.
+- [ ] 10.2.5 — Test a failed processing attempt.
+- [ ] 10.2.6 — Test a rejected approval attempt.
+- [ ] 10.2.7 — Test a rejected export attempt.
+
+**Acceptance criteria:** Exceptions are visible, understandable, and cannot silently bypass business rules.
+
+## Subphase 10.3 — Verify reprocessing and correction preservation
+
+Tasks:
+
+- [ ] 10.3.1 — Process a document and record its extracted values.
+- [ ] 10.3.2 — Correct selected fields manually.
+- [ ] 10.3.3 — Trigger a permitted reprocessing attempt.
+- [ ] 10.3.4 — Verify that human-confirmed values are not silently overwritten.
+- [ ] 10.3.5 — Verify that extraction versions and history remain traceable.
+
+**Acceptance criteria:** Reprocessing preserves human corrections and does not corrupt order history.
+
+## Subphase 10.4 — Frontend/backend regression
+
+Tasks:
+
+- [ ] 10.4.1 — Verify order-list and detail API integration.
+- [ ] 10.4.2 — Verify document upload and preview integration.
+- [ ] 10.4.3 — Verify editing and validation integration.
+- [ ] 10.4.4 — Verify catalogue matching integration.
+- [ ] 10.4.5 — Verify approval and export integration.
+- [ ] 10.4.6 — Verify loading, empty, and error states.
+
+**Acceptance criteria:** The core user workflow does not rely on disconnected fixtures or placeholder behaviour.
+
+## Subphase 10.5 — MVP acceptance review
+
+Tasks:
+
+- [ ] 10.5.1 — Review every requirement in `docs/02_MVP_SCOPE.md`.
+- [ ] 10.5.2 — Verify the corresponding implementation and evidence.
+- [ ] 10.5.3 — Document unsupported formats and known limitations.
+- [ ] 10.5.4 — Document unresolved customer-specific requirements.
+- [ ] 10.5.5 — Obtain Product Owner acceptance of the synthetic-data MVP.
+
+**Acceptance criteria:** Every MVP requirement is accepted, explicitly deferred, or recorded as blocked. No requirement is silently treated as complete.
+
+---
+
+# Phase 11 — Operational controls
+
+**Goal:** Make the application diagnosable and establish basic operational safety.
+
+**Dependencies:** Phases 2, 5, 6, and 10.
+
+**Deliverable:** Documented operational behaviour and basic safeguards.
+
+## Subphase 11.1 — Implement structured application logging
+
+Tasks:
+
+- [ ] 11.1.1 — Define the application logging format.
+- [ ] 11.1.2 — Add relevant processing identifiers to log events.
+- [ ] 11.1.3 — Redact sensitive values and document contents.
+- [ ] 11.1.4 — Distinguish expected validation errors from unexpected failures.
+- [ ] 11.1.5 — Verify representative logs.
+
+**Acceptance criteria:** Failures can be investigated without logging raw customer document contents.
+
+## Subphase 11.2 — Implement processing-error visibility
+
+Tasks:
+
+- [ ] 11.2.1 — Expose processing errors through the API.
+- [ ] 11.2.2 — Display failed processing status in the order workspace.
+- [ ] 11.2.3 — Display safe, understandable failure reasons.
+- [ ] 11.2.4 — Define the permitted retry behaviour.
+- [ ] 11.2.5 — Verify retry and failure-state transitions.
+
+**Acceptance criteria:** Failed documents are visible and do not disappear into logs only.
+
+## Subphase 11.3 — Implement synthetic-data deletion
+
+Tasks:
+
+- [ ] 11.3.1 — Define deletion behaviour for synthetic orders.
+- [ ] 11.3.2 — Define deletion behaviour for associated original files.
+- [ ] 11.3.3 — Preserve or remove audit records according to the approved retention contract.
+- [ ] 11.3.4 — Implement the approved deletion operation.
+- [ ] 11.3.5 — Add tests for deletion and related records.
+
+**Acceptance criteria:** Deletion behaves predictably and does not leave unintended orphaned files or inconsistent records.
+
+## Subphase 11.4 — Review configuration and secrets
+
+Tasks:
+
+- [ ] 11.4.1 — Verify that secrets are loaded from environment configuration.
+- [ ] 11.4.2 — Verify that local secrets are excluded from Git.
+- [ ] 11.4.3 — Verify safe defaults for development configuration.
+- [ ] 11.4.4 — Document required environment variables.
+- [ ] 11.4.5 — Review accidental secret exposure risks.
+
+**Acceptance criteria:** No required secret is hardcoded or committed.
+
+---
+
+# Phase 12 — Authentication and access control
+
+**Goal:** Protect the application before shared or hosted usage.
+
+**Dependencies:** Approved authentication approach and Phase 11 baseline.
+
+**Deliverable:** Authenticated application suitable for the agreed deployment scope.
+
+**Important:** A local, single-user prototype may be used without authentication only while it remains restricted to its intended development environment. Do not expose an unauthenticated application to a shared network or customer.
+
+## Subphase 12.1 — Approve authentication design
+
+Tasks:
+
+- [ ] 12.1.1 — Define the intended user model.
+- [ ] 12.1.2 — Select the authentication mechanism.
+- [ ] 12.1.3 — Define session or token handling.
+- [ ] 12.1.4 — Define password and credential handling if applicable.
+- [ ] 12.1.5 — Document the approved authentication design.
+
+**Acceptance criteria:** Authentication behaviour and limitations are documented before implementation.
+
+## Subphase 12.2 — Implement backend authentication
+
+Tasks:
+
+- [ ] 12.2.1 — Implement the approved user model.
+- [ ] 12.2.2 — Implement login.
+- [ ] 12.2.3 — Implement logout or session invalidation.
+- [ ] 12.2.4 — Protect the required API routes.
+- [ ] 12.2.5 — Add authentication tests.
+
+**Acceptance criteria:** Protected backend operations require valid authentication.
+
+## Subphase 12.3 — Implement frontend authentication
+
+Tasks:
+
+- [ ] 12.3.1 — Implement the login interface.
+- [ ] 12.3.2 — Connect login to the backend.
+- [ ] 12.3.3 — Handle expired or invalid sessions.
+- [ ] 12.3.4 — Protect authenticated application routes.
+- [ ] 12.3.5 — Add logout behaviour.
+
+**Acceptance criteria:** Unauthenticated users cannot access protected application screens or actions.
+
+## Subphase 12.4 — Enforce actor attribution
+
+Tasks:
+
+- [ ] 12.4.1 — Associate correction events with authenticated users.
+- [ ] 12.4.2 — Associate approval events with authenticated users.
+- [ ] 12.4.3 — Associate relevant export events with authenticated users.
+- [ ] 12.4.4 — Add tests for actor attribution.
+
+**Acceptance criteria:** Human actions in authenticated usage are attributable to the responsible user.
+
+## Subphase 12.5 — Review access boundaries
+
+Tasks:
+
+- [ ] 12.5.1 — Review access to order records.
+- [ ] 12.5.2 — Review access to original documents.
+- [ ] 12.5.3 — Review access to export endpoints.
+- [ ] 12.5.4 — Review authentication failure behaviour.
+- [ ] 12.5.5 — Document remaining access-control limitations.
+
+**Acceptance criteria:** Access restrictions match the approved deployment model. Complex enterprise roles remain outside scope unless required.
+
+---
+
+# Phase 13 — Customer pilot readiness
+
+**Goal:** Prepare a controlled pilot for a specific customer.
+
+**Dependencies:** Product discovery, technical feasibility, functional MVP, and explicit approvals.
+
+**Deliverable:** Pilot-readiness package and deployment decision.
+
+## Subphase 13.1 — Confirm customer workflow and requirements
+
+Tasks:
+
+- [ ] 13.1.1 — Identify the selected pilot customer and primary user.
+- [ ] 13.1.2 — Document the actual order-entry workflow.
+- [ ] 13.1.3 — Confirm supported document layouts.
+- [ ] 13.1.4 — Confirm mandatory order and line-item fields.
+- [ ] 13.1.5 — Confirm customer, ship-to, and SKU mapping requirements.
+- [ ] 13.1.6 — Record unresolved requirements.
+
+**Acceptance criteria:** Pilot requirements are based on documented customer evidence.
+
+## Subphase 13.2 — Validate representative documents
+
+Tasks:
+
+- [ ] 13.2.1 — Obtain appropriate permission for representative samples.
+- [ ] 13.2.2 — Define the approved sample-handling procedure.
+- [ ] 13.2.3 — Prepare manually verified ground truth.
+- [ ] 13.2.4 — Evaluate supported PDF and XLSX layouts.
+- [ ] 13.2.5 — Record field-level extraction errors.
+- [ ] 13.2.6 — Record catalogue-matching errors and unresolved cases.
+
+**Acceptance criteria:** Feasibility is evaluated against approved samples and verified ground truth.
+
+## Subphase 13.3 — Agree customer-specific CSV format
+
+Tasks:
+
+- [ ] 13.3.1 — Obtain the customer's expected import specification.
+- [ ] 13.3.2 — Map Order Desk fields to customer fields.
+- [ ] 13.3.3 — Define formatting and encoding requirements.
+- [ ] 13.3.4 — Generate representative test exports.
+- [ ] 13.3.5 — Validate the output with the customer's import process or an agreed test.
+
+**Acceptance criteria:** CSV compatibility is demonstrated against the customer's actual requirements.
+
+## Subphase 13.4 — Review data protection and hosting
+
+Tasks:
+
+- [ ] 13.4.1 — Document the intended data-processing purpose and scope.
+- [ ] 13.4.2 — Identify hosting region and relevant subprocessors.
+- [ ] 13.4.3 — Review data access and retention requirements.
+- [ ] 13.4.4 — Define deletion and backup expectations.
+- [ ] 13.4.5 — Review external AI and OCR data flows if applicable.
+- [ ] 13.4.6 — Record required customer approvals and agreements.
+
+**Acceptance criteria:** Data handling and hosting arrangements are reviewed before real customer data is processed.
+
+## Subphase 13.5 — Prepare pilot operations
+
+Tasks:
+
+- [ ] 13.5.1 — Define the pilot operator workflow.
+- [ ] 13.5.2 — Define support and escalation procedures.
+- [ ] 13.5.3 — Define backup and recovery expectations.
+- [ ] 13.5.4 — Define monitoring and failure reporting.
+- [ ] 13.5.5 — Define pilot success metrics and baseline measurements.
+- [ ] 13.5.6 — Document known limitations and rollback procedure.
+
+**Acceptance criteria:** The pilot has an operational owner, measurable objectives, and a documented recovery approach.
+
+## Subphase 13.6 — Final pilot approval
+
+Tasks:
+
+- [ ] 13.6.1 — Review product requirements and acceptance evidence.
+- [ ] 13.6.2 — Review technical and security readiness.
+- [ ] 13.6.3 — Review customer approvals and data-processing arrangements.
+- [ ] 13.6.4 — Review deployment configuration.
+- [ ] 13.6.5 — Obtain explicit Product Owner approval for pilot deployment.
+
+**Acceptance criteria:** No customer pilot begins without an explicit approval decision.
+
+---
+
+# Phase 14 — Optional OCR and AI evaluation
+
+**Goal:** Determine whether OCR or AI improves extraction enough to justify additional complexity.
+
+**Dependencies:** Deterministic extraction baseline and explicit approval for the relevant data flow.
+
+**Deliverable:** Evidence-based recommendation to adopt, defer, or reject additional automation.
+
+This phase is not required for the initial synthetic prototype.
+
+## Subphase 14.1 — Identify extraction limitations
+
+Tasks:
+
+- [ ] 14.1.1 — Review deterministic extraction failures.
+- [ ] 14.1.2 — Categorise failures by document type and field.
+- [ ] 14.1.3 — Identify cases where OCR may be necessary.
+- [ ] 14.1.4 — Identify cases where structured AI extraction may be useful.
+- [ ] 14.1.5 — Define measurable evaluation criteria.
+
+**Acceptance criteria:** Every proposed AI/OCR feature addresses a documented problem.
+
+## Subphase 14.2 — Evaluate OCR separately
+
+Tasks:
+
+- [ ] 14.2.1 — Select an appropriate synthetic scan test set.
+- [ ] 14.2.2 — Evaluate candidate OCR approaches.
+- [ ] 14.2.3 — Measure field-level OCR errors.
+- [ ] 14.2.4 — Record processing cost and latency.
+- [ ] 14.2.5 — Document the result.
+
+**Acceptance criteria:** OCR is evaluated independently rather than assumed to be necessary.
+
+## Subphase 14.3 — Evaluate AI-assisted extraction
+
+Tasks:
+
+- [ ] 14.3.1 — Define the exact extraction task.
+- [ ] 14.3.2 — Define a strict structured-output schema.
+- [ ] 14.3.3 — Identify the provider and data flow.
+- [ ] 14.3.4 — Obtain required approvals before sending any protected document content.
+- [ ] 14.3.5 — Compare output against manually verified ground truth.
+- [ ] 14.3.6 — Measure field-level errors, latency, and cost.
+- [ ] 14.3.7 — Document the evaluation result.
+
+**Acceptance criteria:** AI output is treated as untrusted until validated and confirmed. Adoption requires measurable evidence of benefit.
+
+## Subphase 14.4 — Make an adoption decision
+
+Tasks:
+
+- [ ] 14.4.1 — Compare deterministic, OCR, and AI-assisted results.
+- [ ] 14.4.2 — Evaluate whether the benefit justifies complexity and cost.
+- [ ] 14.4.3 — Document risks and safeguards.
+- [ ] 14.4.4 — Obtain explicit Product Owner approval before implementation.
+
+**Acceptance criteria:** AI/OCR is either explicitly approved for a narrow use case or deferred. It is never introduced merely because it is available.
+
+---
+
+# 4. Critical business invariants
+
+These rules apply across the entire application and must be enforced by the backend.
+
+## 4.1 No invented data
+
+The application must not invent:
+
+- customers;
+- delivery addresses;
+- products;
+- SKUs;
+- quantities;
+- units;
+- prices;
+- order dates;
+- delivery dates.
+
+Unknown or ambiguous values remain unresolved.
+
+## 4.2 Human correction takes precedence
+
+Extracted values are not equivalent to human-confirmed values.
+
+A reprocessing attempt must not silently overwrite human corrections.
+
+The system must preserve the distinction between:
+
+- source value;
+- extracted value;
+- suggested value;
+- human-confirmed value.
+
+## 4.3 Approval is mandatory
+
+- An order cannot be approved while blocking errors remain.
+- Approval must be an explicit operation.
+- Approval must be recorded.
+- Approval cannot be inferred from opening or editing an order.
+
+## 4.4 Export restrictions
+
+- Only approved orders may be exported.
+- Invalid orders must not be exported.
+- The backend must enforce export eligibility.
+- Export attempts and successful exports must be traceable.
+
+## 4.5 ERP remains authoritative
+
+Order Desk creates a structured draft and export file. It does not directly post or submit orders to the ERP.
+
+---
+
+# 5. Testing strategy
+
+Testing is performed throughout implementation, not only at the end.
+
+## 5.1 Backend tests
+
+Prioritise:
+
+- domain model constraints;
+- state transitions;
+- validation rules;
+- extraction normalization;
+- customer and catalogue matching;
+- provenance;
+- correction preservation;
+- approval eligibility;
+- export restrictions;
+- CSV formatting;
+- document upload and retrieval;
+- processing failures.
+
+## 5.2 Frontend checks
+
+Prioritise:
+
+- API integration;
+- order-list and detail behaviour;
+- editing and saving;
+- warning and error presentation;
+- document preview;
+- approval eligibility display;
+- export actions;
+- loading and empty states.
+
+## 5.3 Integration tests
+
+Verify the important interactions between:
+
+- document upload and storage;
+- document processing and order creation;
+- extraction and provenance;
+- catalogue matching and correction;
+- validation and approval;
+- approval and export.
+
+## 5.4 Synthetic fixtures
+
+All initial automated and manual scenarios must use synthetic data.
+
+Fixtures should include:
+
+- a valid PDF order;
+- a valid XLSX order;
+- an unknown customer;
+- an ambiguous product;
+- missing quantity or unit;
+- invalid document structure;
+- failed processing;
+- a corrected order;
+- an approved order;
+- a rejected export attempt.
+
+Do not introduce a large testing framework or unnecessary end-to-end infrastructure before the basic workflow exists.
+
+---
+
+# 6. Out of scope for the initial implementation
+
+Unless separately approved, do not implement:
+
+- direct ERP integration;
+- automatic email inbox monitoring;
+- autonomous order submission;
+- autonomous approval;
+- multi-tenant SaaS;
+- complex role and permission systems;
+- procurement;
+- inventory and warehouse management;
+- CRM;
+- customer communication;
+- mobile applications;
+- broad arbitrary document-layout support;
+- automatic OCR for every uploaded file;
+- external AI processing;
+- analytics dashboards;
+- billing and subscription management.
+
+---
+
+# 7. Completion criteria
+
+## Technical prototype complete
+
+- Frontend and backend run locally.
+- Persistent database is working.
+- Synthetic PDF and XLSX files can be uploaded.
+- Original documents can be inspected.
+- Supported layouts produce structured drafts.
+- Missing and ambiguous values are visible.
+- Catalogue matching works for the defined synthetic dataset.
+- Employees can correct order information.
+- Approval is explicit and validated.
+- Approved orders can be exported as CSV.
+- Critical business rules have relevant tests.
+- The complete workflow works without manual database intervention.
+
+## Functional MVP complete
+
+All prototype requirements are satisfied, and additionally:
+
+- failure handling is reliable;
+- correction and approval history is traceable;
+- reprocessing preserves human corrections;
+- operational controls are implemented;
+- authentication is available before shared or hosted use;
+- the Product Owner has reviewed and accepted the MVP.
+
+## Customer pilot ready
+
+All functional MVP requirements are satisfied, and additionally:
+
+- a specific customer workflow is agreed;
+- representative documents and catalogue requirements are validated;
+- the CSV format is customer-approved;
+- data-processing and hosting arrangements are approved;
+- access, retention, deletion, and recovery controls are reviewed;
+- pilot metrics and operational responsibilities are documented;
+- explicit approval has been obtained.
+
+---
+
+# 8. Progress tracking
+
+**Current implementation status:**
+
+- Approved phases: None
+- Current phase: Phase 0 — Architecture and implementation baseline
+- Current subphase: 0.1 — Reconcile product and technical requirements
 - Application implementation: Not started
-- MVP: Not completed
+- Synthetic prototype: Not completed
+- Functional MVP: Not completed
+- Customer pilot: Not authorised
 
-**Primary completion target:** Phase 9 — End-to-end MVP.  
-**Pilot target:** Phase 10 — Pilot readiness and deployment.
+A phase is complete only when every required subphase has been reviewed and accepted.
+
+The Product Owner controls the progress state.
+
+**Primary development target:** Complete the synthetic technical prototype and establish a functional MVP workflow.
+
+**Indicative development horizon:** Two to four weeks of focused work, subject to architecture decisions, implementation complexity, and review results.
+
+**Pilot readiness:** A separate milestone requiring customer evidence and explicit approval.
+

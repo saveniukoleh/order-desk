@@ -1,270 +1,394 @@
-# Development Plan — Order Desk
 
-**Document status:** Initial roadmap for discovery and staged delivery  
-**Version:** 0.1  
-**Date:** 5 December 2026
 
-> This is a gated plan, not an instruction to start implementation. Dates, estimates, and technology choices are intentionally not fixed until discovery produces evidence.
+# Order Desk — Strategic Development Roadmap
 
-## 1. Product objective
+**Version:** 2.0  
+**Date:** 5 December 2026  
+**Status:** Active roadmap  
+**Primary implementation plan:** `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`
 
-Validate and, if justified, build a narrow tool that helps a B2B distributor turn incoming customer order documents into structured order drafts that an employee can review and approve before exporting to the existing order-entry process.
+## 1. Purpose
 
-The plan deliberately separates **business validation**, **technical feasibility**, **MVP implementation**, and **pilot evaluation**. Passing one stage does not automatically authorize the next.
+This document defines the strategic delivery roadmap for Order Desk.
 
-## 2. Phase overview
+It separates three different outcomes:
 
-| Phase | Name | Main outcome | Implementation? |
-|---|---|---|---|
-| 0 | Repository & documentation baseline | Shared project rules and initial product documents | No |
-| 1 | Project Intake | Approved problem, ICP, user, workflow, and MVP boundary | No |
-| 2 | Market & customer discovery | Evidence from target customers and real workflows | No |
-| 3 | Technical feasibility | Extraction/matching benchmark using approved sample data | Limited experiment only |
-| 4 | Product & technical specification | Approved UX, architecture, data contracts, and test strategy | No production build |
-| 5 | MVP implementation | Narrow pilot-ready application | Yes |
-| 6 | Pilot readiness & hardening | Secure, measurable, customer-approved pilot release | Yes |
-| 7 | Pilot execution & evaluation | Evidence-based continue / revise / stop decision | Operational use |
+1. **Technical prototype** — a working application demonstrated with synthetic data.
+2. **Functional MVP** — a complete, reliable order-processing workflow within an explicitly defined scope.
+3. **Customer pilot readiness** — the additional product, security, operational, and customer-specific requirements needed before processing real customer data.
 
-## 3. Detailed phases and gates
+The technical prototype may be developed while customer discovery continues. Prototype progress must never be presented as proof of customer demand, commercial viability, or production readiness.
 
-### Phase 0 — Repository and documentation baseline
+The detailed implementation sequence, subphases, task checklists, and acceptance criteria are maintained exclusively in:
 
-**Status:** Initial baseline committed.
+`docs/12_APPLICATION_DEVELOPMENT_PLAN.md`
 
-Deliverables:
-- `README.md`;
-- product brief;
-- proposed MVP scope;
-- primary workflow;
-- customer and market hypotheses;
-- provisional technical direction;
-- validation plan;
-- open decisions;
-- glossary;
-- AI instructions;
-- development plan.
+## 2. Product objective
 
-Exit criteria:
-- required documents exist and cross-reference consistently;
-- assumptions are visibly labelled;
-- repository workflow and contribution rules are understood.
+Order Desk is an AI-assisted B2B order-intake workspace for distributors and wholesalers.
 
-No application code is required in this phase.
+The product hypothesis is that employees spend significant time transferring order information from incoming PDF and Excel documents into existing business systems.
 
-### Phase 1 — Project Intake
+Order Desk aims to convert supported documents into structured order drafts that employees can inspect, correct, and explicitly approve before exporting them to the existing ERP workflow.
 
-Objective: turn the broad concept into a specific, testable product definition.
+The ERP remains the system of record.
 
-Activities:
-1. Review and challenge the current problem hypothesis.
-2. Select the initial customer segment to investigate.
-3. Define the daily user, buyer, and likely blocker.
-4. Map the current order-processing workflow.
-5. Identify the most expensive or error-prone step.
-6. Agree the first supported intake path and document types as hypotheses.
-7. Define what the first demonstrator must prove.
-8. Confirm explicit non-goals.
+The initial product must prioritise correctness, transparency, and human control over automation coverage.
 
-Deliverables:
-- `PROJECT_INTAKE.md`;
-- refined `PRODUCT_BRIEF.md`;
-- approved problem statement;
-- initial ICP;
-- one primary workflow;
-- draft MVP boundary;
-- prioritised assumptions and questions.
+## 3. Delivery targets
 
-Exit gate:
-- user explicitly approves the Project Intake and the problem worth validating.
+### 3.1 Technical prototype
 
-### Phase 2 — Market and customer discovery
+**Objective:** demonstrate the complete technical workflow using synthetic documents and synthetic catalogue data.
 
-Objective: establish whether the problem is frequent, costly, and commercially meaningful for a reachable customer segment.
+Expected capabilities:
 
-Activities:
-- build a qualified prospect list;
-- conduct 10–15 discovery interviews as an initial target;
-- document actual order channels, formats, volumes, handling time, and error cases;
-- identify ERP systems and existing workarounds;
-- request anonymised example documents with permission;
-- investigate existing tools and alternatives;
-- test willingness to sponsor a pilot.
+- application frontend and backend;
+- persistent database;
+- order list and order details;
+- synthetic order creation and document upload;
+- original document storage and inspection;
+- initial PDF text and XLSX parsing;
+- structured order header and line items;
+- deterministic catalogue matching;
+- visible missing and ambiguous values;
+- employee correction workflow;
+- explicit approval;
+- controlled CSV generation and download;
+- basic processing-error visibility;
+- automated tests for critical business rules.
 
-Deliverables:
-- interview notes and evidence log;
-- competitor / alternative analysis;
-- refined ICP and vertical choice;
-- quantified baseline where customers can provide it;
-- pilot candidate shortlist;
-- updated risks and open decisions.
+Prototype constraints:
 
-Exit gate:
-- repeated pain is supported by customer evidence;
-- at least one credible pilot path exists, or the hypothesis is revised/stopped.
+- synthetic data only;
+- no external AI processing;
+- no real customer documents or catalogues;
+- no direct ERP integration;
+- no autonomous order approval or posting;
+- no claim that extraction accuracy is suitable for real customer operations.
 
-Interview-count targets are activity goals, not proof of demand.
+**Completion condition:** the main workflow can be demonstrated end to end with synthetic data, and critical business rules are covered by tests.
 
-### Phase 3 — Technical feasibility experiment
+### 3.2 Functional MVP
 
-Objective: determine whether representative customer documents can be transformed into accurate structured drafts with an acceptable amount of human correction.
+**Objective:** provide a stable, narrow implementation of the order-processing workflow.
 
-Prerequisites:
-- customer permission and appropriate anonymisation;
-- sample documents and catalogue data;
-- agreed ground-truth examples;
-- data-flow review before any external AI processing.
+Expected capabilities:
 
-Activities:
-1. Create manually verified ground truth.
-2. Inspect native PDF text and spreadsheet structure.
-3. Evaluate OCR only where scans require it.
-4. Benchmark deterministic extraction and parsing.
-5. Evaluate LLM assistance only for cases that need it.
-6. Test catalogue matching and ambiguity handling.
-7. Record field-level errors, failure modes, processing time, and estimated cost.
-8. Estimate remaining human review effort.
+- supported document formats and layouts are explicitly defined;
+- document intake and processing lifecycle are reliable;
+- extracted values retain their source and provenance;
+- catalogue and customer-specific mappings are supported where required;
+- uncertain values remain visible;
+- employees can inspect the original source and correct extracted data;
+- human corrections are not silently overwritten;
+- invalid orders cannot be approved;
+- unapproved orders cannot be exported;
+- approval and correction history is recorded;
+- the agreed export format is generated consistently;
+- processing failures can be diagnosed and recovered from;
+- the application has appropriate authentication for its intended usage.
 
-Deliverables:
-- feasibility report;
-- sample dataset description (without exposing customer-sensitive data);
-- extraction/matching results;
-- recommended technical approach;
-- revised MVP scope and risks.
+The exact mandatory fields, supported layouts, and CSV structure must be based on documented requirements. Until a pilot customer provides those requirements, the prototype may use a clearly labelled demonstration contract.
 
-Exit gate:
-- feasibility is sufficient for a narrow pilot, or the team revises/stops the concept.
+### 3.3 Customer pilot readiness
 
-Do not build the full application to answer a question that a small experiment can answer.
+**Objective:** prepare the application for a controlled pilot with a specific customer.
 
-### Phase 4 — Product and technical specification
+Additional prerequisites:
 
-Objective: convert validated requirements into an implementation-ready specification.
-
-Documents to prepare and approve:
-- `PROJECT_SPEC.md`;
-- `DEVELOPMENT_PLAN.md` (updated with approved milestones);
-- `ARCHITECTURE.md`;
-- `API_INTEGRATION.md`;
-- `DATA_MODEL.md`;
-- `UI_UX_SPEC.md`;
-- `TESTING_PLAN.md`;
-- `SECURITY_AND_DATA_PROTECTION.md`;
-- `AI_INSTRUCTIONS.md` (updated if project conventions change).
-
-Activities:
-- define roles and permissions appropriate to the pilot;
-- define order and line-item schemas;
-- define processing states and transitions;
-- define validation and approval rules;
-- define export schema and failure handling;
-- choose stack and hosting based on evidence;
-- define data retention, deletion, and external AI provider data flows;
-- define acceptance criteria and test cases.
-
-Exit gate:
-- user approves the specification, MVP scope, architecture, and implementation plan.
-
-### Phase 5 — MVP implementation
-
-Objective: deliver only the approved workflow for the first pilot customer.
-
-Indicative implementation sequence (subject to approved architecture):
-1. Project scaffold, configuration, and deployment skeleton.
-2. Data model and intake record lifecycle.
-3. File upload and secure file storage.
-4. PDF/XLSX parsing for the agreed sample formats.
-5. Normalized order schema and validation.
-6. Catalogue import and deterministic matching.
-7. AI-assisted handling for validated difficult cases, if needed.
-8. Review UI with source document, corrections, and uncertainty indicators.
-9. Explicit approval and audit trail.
-10. Customer-specific CSV export.
-11. Error handling, logging, and operational visibility.
-
-Rules:
-- one subphase at a time;
-- no speculative ERP integration;
-- no autonomous order posting;
-- no scope expansion without approval;
-- verify each subphase before proceeding.
-
-Exit gate:
-- agreed acceptance criteria pass;
-- known limitations are documented;
-- pilot workflow can be demonstrated end to end with approved test data.
-
-### Phase 6 — Pilot readiness and hardening
-
-Objective: ensure the product is safe and operationally ready for the agreed customer pilot.
-
-Checklist:
+- customer-approved workflow and supported document layouts;
+- permission to process representative customer documents;
+- agreed catalogue and customer-SKU mapping rules;
+- manually verified ground-truth examples;
+- agreed mandatory fields and validation rules;
+- customer-approved CSV schema and import expectations;
 - authentication and access boundaries;
-- secrets and environment configuration;
-- file access and retention/deletion;
-- error handling and recovery;
-- auditability of human corrections and approvals;
-- backup and restore expectations;
-- monitoring appropriate to pilot scale;
-- data-processing terms and customer approval;
-- documented operator workflow;
-- CSV compatibility with the customer's agreed process;
-- pilot support and rollback plan.
+- approved hosting region and data-processing arrangements;
+- retention and deletion procedures;
+- backup and recovery expectations;
+- documented operational monitoring and failure handling;
+- review of external subprocessors and AI data flows, if applicable;
+- agreed pilot success metrics;
+- explicit Product Owner and customer approval.
 
-Exit gate:
-- customer and product owner approve pilot readiness.
+A completed prototype or functional MVP does not automatically satisfy these requirements.
 
-### Phase 7 — Pilot execution and evaluation
+## 4. Strategic delivery phases
 
-Objective: measure whether Order Desk improves the real workflow and merits further investment.
+The phases below define the overall sequence. Detailed tasks and acceptance criteria belong in the application development plan.
 
-Measure:
-- time per order before and with Order Desk;
-- header-field extraction correctness;
-- line-item extraction correctness;
-- correct catalogue match rate;
-- manual correction/review time;
-- blocking failure rate;
-- operator trust and usability;
-- cost per processed order;
-- buyer willingness to continue paying.
+| Phase | Name | Main outcome | Target |
+|---|---|---|---|
+| 0 | Product and technical baseline | Consistent documentation and approved initial architecture | Before implementation |
+| 1 | Application foundation | Runnable frontend, backend, database, and development environment | Prototype |
+| 2 | Domain model and workflow | Defined order model, document lifecycle, states, and validation contracts | Prototype |
+| 3 | Order workspace | Real API-backed order list and order details | Prototype |
+| 4 | Review and correction | Editable order data, warnings, and provenance | Prototype |
+| 5 | Document intake and source inspection | Upload, storage, document retrieval, and source preview | Prototype |
+| 6 | Deterministic extraction | Initial PDF/XLSX parsing for synthetic layouts | Prototype |
+| 7 | Catalogue and customer mapping | Deterministic product matching and visible ambiguity | Prototype |
+| 8 | Approval and audit | Validated approval workflow and correction history | Prototype / MVP |
+| 9 | CSV export | Approved-order export using a documented schema | Prototype / MVP |
+| 10 | End-to-end quality | Workflow regression, failure handling, and critical tests | MVP |
+| 11 | Operational controls | Logging, deletion behaviour, and technical safeguards | MVP |
+| 12 | Authentication and access | Authentication and access boundaries appropriate to deployment | MVP / Pilot |
+| 13 | Pilot readiness | Customer-specific requirements, security, and operational approval | Pilot |
+| 14 | Optional AI and OCR evaluation | Evidence-based evaluation of additional extraction methods | Separate decision |
 
-Deliverables:
-- pilot results report;
-- customer feedback;
-- updated unit economics and pricing hypothesis;
-- product backlog based on observed evidence;
-- decision: continue, revise, expand to one adjacent workflow, or stop.
+The phase order may be refined when architecture decisions or implementation evidence justify it. Any change must preserve the core workflow and release gates.
 
-## 4. Cross-phase controls
+## 5. Product and technical principles
 
-These apply throughout the project:
+These principles apply to every phase.
 
-- **Product scope:** only the current approved phase is actionable.
-- **Evidence:** mark statements as fact, customer observation, hypothesis, or unknown.
-- **Human approval:** no order export before explicit employee approval.
-- **Data safety:** no real customer data in external services without approved data handling.
-- **Quality:** review actual diffs and test evidence; do not rely only on AI summaries.
-- **Git:** user commits and pushes unless explicitly delegated.
-- **Deployment:** requires explicit user approval.
-- **Documentation:** update the source documents when a material decision changes.
-- **No false completion claims:** report only checks and actions actually performed.
+### 5.1 Human control
 
-## 5. Current project status
+- Every order requires explicit human approval before export.
+- The application must not silently approve or submit orders.
+- Missing and ambiguous values must remain visible.
+- Employees must be able to inspect the original source document.
+- Human-confirmed values must be distinguishable from extracted or suggested values.
+
+### 5.2 Data correctness
+
+- Never invent a customer, product, SKU, quantity, unit, price, or delivery date.
+- Never silently convert an uncertain value into a confirmed value.
+- Validate extracted data against explicit schemas and business rules.
+- Preserve the original source and relevant extraction evidence.
+- Reprocessing must not silently overwrite human corrections.
+
+### 5.3 Scope control
+
+The initial product is not intended to become a complete ERP, CRM, WMS, procurement platform, or autonomous order-processing agent.
+
+The following are outside the initial scope unless new evidence and explicit approval justify them:
+
+- direct ERP posting or integration;
+- automatic email inbox monitoring;
+- multi-tenant self-service SaaS;
+- complex enterprise permission management;
+- procurement and supplier workflows;
+- inventory management;
+- CRM functionality;
+- customer communication automation;
+- mobile applications;
+- broad support for arbitrary document layouts.
+
+### 5.4 Data protection
+
+- Initial implementation uses synthetic data.
+- Real customer documents require explicit permission and an approved data-handling approach.
+- External AI providers must not receive customer documents without a separate approval of provider, data flow, permissions, and safeguards.
+- Application logs must not expose document contents or unnecessary personal and commercial data.
+- Secrets must remain outside source control.
+- Retention and deletion behaviour must be defined before a customer pilot.
+
+### 5.5 Engineering quality
+
+- Build a small, understandable application rather than premature enterprise infrastructure.
+- Prefer vertical slices that connect frontend, backend, persistence, and business behaviour.
+- Define core data contracts before building dependent UI.
+- Add tests alongside critical business rules.
+- Review actual code diffs and check results.
+- Do not mark work accepted based only on a Cursor completion report.
+- Keep implementation tasks independently reviewable.
+
+## 6. Customer discovery and implementation can run in parallel
+
+The project has two parallel workstreams.
+
+### Workstream A — Product discovery
+
+Maintained in `docs/11_CURSOR_TASK_PLAN.md`.
+
+It includes:
+
+- comparing candidate verticals;
+- identifying users, buyers, and blockers;
+- conducting discovery interviews;
+- understanding existing order-entry workflows;
+- obtaining permission to inspect representative documents;
+- identifying mandatory fields and exception cases;
+- validating catalogue and customer-specific SKU requirements;
+- agreeing CSV expectations;
+- evaluating commercial interest and pilot feasibility.
+
+### Workstream B — Synthetic-data application development
+
+Maintained in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+
+It includes:
+
+- application foundation;
+- data model and API;
+- order workspace;
+- document upload and source inspection;
+- deterministic parsing;
+- catalogue matching;
+- review and correction;
+- approval and audit;
+- CSV export;
+- tests and operational controls.
+
+The two workstreams inform each other, but neither substitutes for the other.
+
+Implementation must not assume that synthetic demonstration rules are confirmed customer requirements.
+
+## 7. Approval gates
+
+### Gate A — Synthetic prototype authorisation
+
+**Status: Authorised by the Product Owner for synthetic-data development.**
+
+Permitted:
+
+- application code development;
+- local development environment;
+- synthetic PDF/XLSX files;
+- synthetic customer and catalogue records;
+- local or approved development database;
+- deterministic extraction and matching experiments;
+- demonstration CSV generation.
+
+Not permitted by this gate:
+
+- real customer documents or catalogues;
+- external AI processing of customer content;
+- customer-facing deployment;
+- production use;
+- claims of validated extraction accuracy or market demand.
+
+### Gate B — Real sample data
+
+Before using real or anonymised customer samples:
+
+- obtain appropriate permission;
+- document the purpose and scope;
+- review personal and commercially sensitive data;
+- define access, storage, and deletion controls;
+- approve any transfer to external services.
+
+### Gate C — External AI or OCR services
+
+Before sending document content to an external provider:
+
+- identify the exact use case;
+- evaluate deterministic alternatives;
+- identify the provider and subprocessors;
+- review data retention and training policies;
+- document data location and transfer;
+- obtain required customer and Product Owner approval;
+- define schema validation and human review.
+
+### Gate D — Functional MVP acceptance
+
+The Product Owner reviews:
+
+- end-to-end workflow;
+- critical business rules;
+- tests and failure handling;
+- correction and approval history;
+- export restrictions;
+- known limitations.
+
+Acceptance of the MVP does not automatically authorise customer-data processing.
+
+### Gate E — Customer pilot
+
+Requires:
+
+- a defined pilot customer and workflow;
+- customer-approved requirements;
+- approved sample documents and catalogue;
+- agreed CSV format;
+- agreed success metrics;
+- approved hosting and data-processing arrangements;
+- appropriate authentication, access, retention, and operational controls;
+- explicit approval to begin the pilot.
+
+### Gate F — Production deployment
+
+Production deployment requires a separate review of:
+
+- hosting and infrastructure;
+- secrets and configuration;
+- authentication and access control;
+- backups and recovery;
+- monitoring and incident handling;
+- data retention and deletion;
+- operational ownership;
+- rollback procedure.
+
+## 8. Indicative implementation horizon
+
+The initial implementation target is approximately **two to four weeks of focused development** for a narrow synthetic-data prototype and a first functional workflow.
+
+This is a planning estimate, not a delivery guarantee.
+
+The actual duration depends on:
+
+- architecture decisions;
+- document parsing complexity;
+- source preview requirements;
+- catalogue matching rules;
+- validation and approval behaviour;
+- integration and regression issues;
+- available development time.
+
+The customer pilot may require additional work after discovery and feasibility results. It must not be forced into the same timeline if customer requirements or data-protection work remain unresolved.
+
+## 9. Progress and reporting
+
+The project must distinguish:
+
+- **Not started**
+- **Ready**
+- **In progress**
+- **In review**
+- **Approved**
+- **Blocked**
+- **Deferred**
+- **Cancelled**
+
+A task completed by Cursor is submitted for review, not automatically accepted.
+
+A phase is complete only when:
+
+1. all required subphases have been implemented;
+2. acceptance criteria have been checked;
+3. relevant tests and manual checks have been reviewed;
+4. the Product Owner has accepted the work;
+5. the repository reflects the accepted state.
+
+## 10. Source of truth
+
+- `README.md` — project overview and navigation.
+- `docs/02_MVP_SCOPE.md` — product scope and release boundaries.
+- `docs/03_PRIMARY_WORKFLOW.md` — primary workflow and business rules.
+- `docs/05_TECHNICAL_DIRECTION.md` — technical constraints and approved direction.
+- `docs/07_OPEN_DECISIONS.md` — unresolved decisions and decision log.
+- `docs/09_AI_INSTRUCTIONS.md` — collaboration and execution rules.
+- `docs/10_DEVELOPMENT_PLAN.md` — strategic roadmap and release gates.
+- `docs/11_CURSOR_TASK_PLAN.md` — discovery and validation tasks.
+- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — authoritative technical implementation plan.
+- `docs/13_ARCHITECTURE_DECISIONS.md` — architecture decisions and technical contracts.
+
+If documents conflict, stop the affected work, identify the conflict, and resolve it before implementation continues.
+
+## 11. Current project status
 
 | Area | Status |
 |---|---|
-| Repository | Created; initial documentation committed |
-| Product hypothesis | Drafted; not validated |
-| MVP scope | Proposed; not approved |
-| Target vertical | Open |
-| Customer interviews | Not yet completed |
-| Real sample documents | Not yet obtained |
-| Technical feasibility | Not yet tested |
-| Architecture | Provisional only |
-| Cursor implementation | Not authorised |
-| Production code | Not started |
-| Deployment | Not authorised |
+| Product hypothesis | Documented; market validation ongoing |
+| Initial vertical | Not selected |
+| Synthetic prototype | Authorised |
+| Technical architecture | Requires explicit baseline approval |
+| Application code | Not started |
+| Real customer data | Not authorised |
+| External AI processing | Not authorised |
+| Customer pilot | Not authorised |
+| Production deployment | Not authorised |
 
-## 6. Immediate next action
+**Immediate priority:** finalise the architecture baseline and the detailed implementation plan in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`, then begin the first approved implementation subphase.
 
-Start **Phase 1 — Project Intake** with a focused discussion. Do not generate application code or connect Cursor for implementation until the user approves the problem definition and the next validation steps.
