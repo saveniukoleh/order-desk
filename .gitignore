@@ -1,0 +1,29 @@
+# Secrets and local environment. No example file is committed in subphase 1.1.
+.env
+.env.*
+!.env.example
+
+# Python and Django bytecode or local environments.
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Frontend dependencies and build output.
+# The package manager is not selected until task 1.2.1.
+node_modules/
+dist/
+.vite/
+
+# Local databases, if a later task creates one.
+*.sqlite3
+
+# Original uploaded documents. The directory marker stays in Git.
+/storage/*
+!/storage/.gitkeep
+
+# Operating-system files.
+.DS_Store
+Thumbs.db

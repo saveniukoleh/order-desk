@@ -136,7 +136,7 @@ Application implementation is tracked separately in `docs/12_APPLICATION_DEVELOP
 
 ### Important separation
 
-- Gate A authorises synthetic-data development. The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is authorised and has not started. Gate A still does not authorise real customer data, a pilot, or production.
+- Gate A authorises synthetic-data development. The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is authorised. Subphase 1.1 is in review and is not accepted. Gate A still does not authorise real customer data, a pilot, or production.
 - Technical prototype progress does not prove customer demand, extraction accuracy on real customer documents, commercial viability, or pilot readiness.
 - Customer-data use, external AI/OCR processing, customer pilots, and production deployment each require their applicable explicit authorisations.
 - No customer-specific export schema or pilot requirement should be treated as agreed until validated with the relevant customer.

@@ -189,7 +189,7 @@ This document does not introduce separate Gate definitions. The following is a c
 
 Permits local application development and testing with synthetic data within the approved prototype scope.
 
-The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is authorised and has not started. This discovery file's own Phase 0 remains a separate product-review checklist and does not block that later coding start.
+The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is authorised. Subphase 1.1 is in review and is not accepted. This discovery file's own Phase 0 remains a separate product-review checklist and does not block application work.
 
 ### Gate B — Real customer data authorisation
 
@@ -265,7 +265,7 @@ Do not turn assumptions into requirements without recording the evidence and dec
 
 **Local technical baseline:** Approved in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-**Next application task:** 1.1.1 in the application development plan. No application code exists yet.
+**Next application task:** Product Owner review of subphase 1.1 in the application development plan. That subphase is not accepted. No runnable application code exists yet.
 
 **Real customer data:** Not authorised by default.
 
