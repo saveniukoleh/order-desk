@@ -170,29 +170,64 @@ These are research activity targets, not proof of market demand.
 
 **Current status:** NOT STARTED
 
+
 ## 9. Approval gates
 
-### Gate A — Prototype scope
+The canonical approval and authorisation model is defined in:
 
-The Product Owner approves the initial synthetic-data prototype.
+`docs/10_DEVELOPMENT_PLAN.md` — Section 7: Approval gates.
 
-This gate allows implementation of the initial application interface and demonstration workflow.
+This document does not introduce separate Gate definitions. The following is a concise reference to the canonical gates.
 
-### Gate B — Real sample data
+### Gate A — Synthetic prototype development authorisation
 
-Explicit permission and appropriate safeguards are required before processing real customer documents or catalogues.
+**Status: Authorised by the Product Owner for synthetic-data development.**
 
-### Gate C — External AI processing
+Permits local application development and testing with synthetic data within the approved prototype scope.
 
-External AI services may receive document content only after the provider, data flow, permissions, and safeguards have been approved.
+This authorisation does not constitute architecture approval and does not independently authorise the start of Phase 1.
 
-### Gate D — Pilot scope
+Phase 1 implementation may begin only after Phase 0 architecture and implementation contracts have been explicitly approved by the Product Owner.
 
-The Product Owner approves the specific customer workflow, requirements, metrics, and scope.
+### Gate B — Real customer data authorisation
 
-### Gate E — Production deployment
+Required before using real or anonymised customer documents, catalogues, or other customer-provided operational data.
 
-Deployment and customer-data processing require an explicit readiness decision, including security, hosting, access, retention, and operational requirements.
+Appropriate permissions, data-handling safeguards, and Product Owner approval are required.
+
+### Gate C — External AI/OCR processing authorisation
+
+Required before sending customer document content to an external AI, OCR, or document-processing provider.
+
+The provider, data flow, permissions, retention, and safeguards must be reviewed and approved.
+
+### Gate D — Functional MVP acceptance
+
+The Product Owner reviews and explicitly accepts the implemented functional MVP against the agreed application scope and acceptance criteria.
+
+MVP acceptance does not authorise a customer pilot or production deployment.
+
+### Gate E — Customer pilot authorisation
+
+Required before starting a controlled pilot with a specific customer.
+
+The pilot workflow, customer permissions, representative data, success metrics, export expectations, and data-handling arrangements must be agreed and approved.
+
+### Gate F — Production deployment authorisation
+
+Required before production deployment or routine operational use.
+
+Security, infrastructure, authentication, monitoring, backup and recovery, retention, operational ownership, and deployment procedures must be reviewed and explicitly approved.
+
+### Gate rules
+
+- Gate definitions must remain consistent with `docs/10_DEVELOPMENT_PLAN.md`.
+- Passing one gate does not automatically pass another.
+- Gates B and C are separate authorisations and may both be required for a given data flow.
+- Gate A authorises synthetic-data development only; it does not approve the architecture.
+- Phase 0 approval in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is a separate implementation-readiness checkpoint.
+- Only the Product Owner may approve gate outcomes.
+- Any change to a gate definition must first be made in `docs/10_DEVELOPMENT_PLAN.md` and then reflected in this reference.
 
 ## 10. Evidence and decision log
 

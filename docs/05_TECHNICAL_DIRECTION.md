@@ -1,63 +1,574 @@
-# 5. Provisional Technical Direction
+# Order Desk — Technical Direction
 
-**Important:** this is a direction for evaluation, not a final architecture or permission to start implementation.
+**Version:** 2.0  
+**Date:** 5 December 2026  
+**Status:** Proposed — aligned with Architecture Decisions v1.0
 
-## 5.1 Constraints and working preferences
+---
 
-- The product should be feasible for a solo technical founder to build and maintain.
-- Prefer a small, understandable system over premature enterprise architecture.
-- Keep AI usage targeted; deterministic validation and matching should handle predictable rules.
-- Keep the first pilot narrow and measurable.
-- The founder has practical experience with Vue / TypeScript and Python / Django / PostgreSQL.
+## 1. Purpose
 
-## 5.2 Candidate stack
+This document defines the technical direction for Order Desk.
 
-Provisional candidate:
-- Frontend: Vue 3 + TypeScript.
-- Backend: Python with FastAPI (Django remains an alternative if admin/data workflows make it more suitable).
-- Database: PostgreSQL.
-- File storage: S3-compatible object storage.
-- Background processing: start with the simplest reliable mechanism; add Redis + Celery/RQ only if asynchronous workloads require it.
-- Document extraction: evaluate native PDF/text/table extraction and spreadsheet parsing before adding an LLM.
-- AI: use an LLM for difficult extraction or mapping cases only; validate output against strict schemas and business rules.
+It translates the product requirements into a practical technical approach for building the synthetic-data prototype and functional MVP.
 
-No framework or hosting choice is final until document samples, deployment constraints, and data-protection requirements are understood.
+It covers:
 
-## 5.3 Architecture principles
+- Application architecture.
+- Frontend and backend technologies.
+- Database and file storage.
+- Document processing.
+- Data provenance.
+- API communication.
+- Validation and approval.
+- CSV export.
+- Security and testing.
+- Technical constraints and deferred capabilities.
 
-1. Separate document ingestion, extraction, normalization, matching, validation, review, and export.
-2. Store the original file and a normalized representation of extracted data.
-3. Use strict schemas for order headers and line items.
-4. Treat model output as untrusted input; validate all fields.
-5. Keep product matching explainable and reviewable.
-6. Preserve source values and human corrections.
-7. Make processing idempotent where possible.
-8. Log failures without leaking sensitive document contents into general logs.
-9. Keep secrets server-side.
-10. Design data deletion and retention before processing real customer data.
+The detailed architecture and implementation contracts are maintained in:
 
-## 5.4 Data protection and security questions
+`docs/13_ARCHITECTURE_DECISIONS.md`
 
-Before a live pilot, determine:
-- whether the company is controller and Order Desk is processor, or another arrangement applies;
-- lawful basis and purpose for processing;
-- data-processing agreement requirements;
-- hosting region and subprocessors;
-- retention and deletion policy;
-- access control and encryption requirements;
-- whether documents contain personal data or commercially sensitive information;
-- whether any external AI provider receives document content and under what terms.
+This document provides the technical direction. It must not introduce decisions that contradict the approved architecture baseline.
 
-Do not upload real customer documents to third-party services until the customer has approved the data flow and the required safeguards are in place.
+---
 
-## 5.5 Integration strategy
+## 2. Technical objectives
 
-First pilot: customer-agreed CSV export, not direct ERP integration.
+The initial application must demonstrate a complete order-processing workflow:
 
-After validation, select an integration based on:
-- actual ERP installed at the first customer;
-- documented import API or supported file format;
-- implementation effort and ongoing maintenance;
-- customer willingness to pay for the integration.
+1. Receive a PDF or XLSX order document.
+2. Store the original document.
+3. Extract supported information.
+4. Create a structured order draft.
+5. Match customer and product identifiers.
+6. Display extracted information for review.
+7. Allow an employee to correct unresolved or incorrect values.
+8. Validate the order.
+9. Require explicit human approval.
+10. Generate a demonstration CSV export.
+11. Preserve processing and approval history.
 
-Do not assume SAP is the first integration target.
+The ERP remains the system of record.
+
+Order Desk does not directly create or modify orders in an ERP.
+
+The initial implementation must prioritize correctness, traceability, and predictable behavior over automation coverage.
+
+---
+
+## 3. Architecture approach
+
+### 3.1 Modular monolith
+
+The initial application will use a modular monolith architecture.
+
+The frontend and backend are separate applications. The backend is one Django project and one deployable application, internally organised into clearly separated Django apps and business modules.
+
+Backend modules have defined responsibilities and controlled dependencies. They are not independently deployed services.
+
+The initial system consists of:
+
+- Vue frontend.
+- Django REST backend.
+- PostgreSQL database.
+- Document storage service.
+- Document-processing modules.
+- Validation and export services.
+
+Microservices and distributed infrastructure are explicitly excluded from the initial implementation.
+
+### 3.2 Backend ownership
+
+The backend is the authoritative source for:
+
+- Business entities.
+- Order lifecycle.
+- Document-processing state.
+- Field provenance.
+- Validation rules.
+- Product matching.
+- Approval eligibility.
+- Export eligibility.
+- Audit history.
+
+The frontend must not independently decide whether an order is valid, approved, or exportable.
+
+---
+
+## 4. Technology stack
+
+The proposed stack is:
+
+| Component | Technology |
+|---|---|
+| Frontend | Vue 3 |
+| Frontend language | TypeScript |
+| Frontend tooling | Vite |
+| Frontend routing | Vue Router |
+| Shared frontend state | Pinia, when required |
+| Backend | Python + Django |
+| REST API | Django REST Framework |
+| Database | PostgreSQL |
+| ORM | Django ORM |
+| Migrations | Django migrations |
+| PDF extraction | Python PDF text-extraction library |
+| XLSX processing | openpyxl |
+| Backend testing | pytest / Django test utilities |
+| Frontend testing | Vitest + Vue Test Utils |
+| API style | Versioned REST |
+| Initial file storage | Local filesystem behind a storage abstraction |
+
+The exact library versions and package dependencies must be selected during the repository foundation phase and pinned in the project configuration.
+
+### 4.1 Frontend principles
+
+The frontend should:
+
+- Use TypeScript for application data contracts.
+- Communicate with the backend through the REST API.
+- Separate API clients from UI components.
+- Organize functionality by business feature.
+- Keep business-critical validation on the backend.
+- Display processing errors and unresolved fields clearly.
+- Avoid unnecessary UI frameworks and dependencies.
+
+### 4.2 Backend principles
+
+The backend should:
+
+- Keep business rules outside presentation-specific API code.
+- Use Django models for persistent entities.
+- Use serializers for API input and output validation.
+- Use dedicated services for processing, validation, matching, and export.
+- Enforce state transitions on the server.
+- Record important business events.
+- Use database transactions for critical operations where appropriate.
+
+---
+
+## 5. Data architecture
+
+PostgreSQL is the proposed primary database.
+
+The initial data model includes:
+
+- Customer.
+- ShipTo.
+- Product.
+- CustomerProductMapping.
+- Order.
+- OrderLine.
+- Document.
+- ProcessingAttempt.
+- ProcessingError.
+- AuditEvent.
+- ExportRecord.
+
+The implementation must also preserve field-level provenance.
+
+### 5.1 Data integrity
+
+The system must enforce:
+
+- Valid customer and delivery-location relationships.
+- Valid order and order-line relationships.
+- Explicit product resolution.
+- Valid numeric quantities.
+- Supported units.
+- Explicit approval.
+- Export eligibility.
+- Preservation of human-confirmed values.
+
+Database constraints should be used where they provide reliable protection against invalid data.
+
+Business rules that require contextual checks must also be enforced in backend services.
+
+### 5.2 Field provenance
+
+For every important order-header field and order-line field, the application must preserve:
+
+- Current value, including an unresolved or empty state where applicable.
+- Provenance category: `extracted`, `suggested`, or `human_confirmed`.
+- Source document reference, where applicable.
+- Processing attempt reference, where applicable.
+- Original extracted value when normalization or correction changes it.
+- Employee responsible for entering, correcting, or confirming the value, where applicable.
+- Creation, modification, and confirmation timestamps.
+- Previous values and their provenance through field-change or audit history.
+
+A `suggested` value is not a `human_confirmed` value.
+
+The exact database representation is defined in `docs/13_ARCHITECTURE_DECISIONS.md` and must be finalized before Phase 1 implementation.
+
+Reprocessing must never silently overwrite human-confirmed values. New extraction results must remain available for comparison.
+
+---
+
+## 6. Document storage
+
+The initial prototype uses local filesystem storage behind a dedicated storage abstraction.
+
+Requirements:
+
+- Original files are preserved.
+- Files are not stored in the public frontend directory.
+- Database records store file metadata and storage references.
+- File access is mediated by the backend.
+- File type and size are validated.
+- File deletion follows explicit application rules.
+- Processing attempts do not replace the original document.
+
+The storage interface should allow a future object-storage implementation without changing order-processing business logic.
+
+Object storage, cloud deployment, and customer-specific retention policies are deferred until deployment and pilot requirements are known.
+
+---
+
+## 7. Document processing
+
+### 7.1 Initial supported formats
+
+The initial prototype targets:
+
+- Text-based PDF.
+- XLSX.
+
+The initial implementation will support explicitly defined synthetic document layouts.
+
+It must not claim to support arbitrary customer documents.
+
+Scanned PDFs and image-based documents are outside the initial deterministic extraction scope.
+
+### 7.2 Processing pipeline
+
+The processing pipeline consists of:
+
+1. Upload validation.
+2. Original document storage.
+3. Processing attempt creation.
+4. Text or spreadsheet extraction.
+5. Field normalization.
+6. Order-header identification.
+7. Order-line identification.
+8. Customer and product matching.
+9. Provenance recording.
+10. Validation.
+11. Review presentation.
+
+The pipeline must distinguish:
+
+- Successful processing results.
+- Non-blocking issues and unresolved or ambiguous values that require human review.
+- Technical processing failures, recorded as structured `ProcessingError` records associated with a `ProcessingAttempt`.
+
+A `ProcessingAttempt` uses one of these statuses: `running`, `succeeded`, `failed`, or `unsupported`.
+
+Unresolved or ambiguous matching results are not technical processing errors.
+
+### 7.3 PDF processing
+
+PDF processing initially extracts embedded text.
+
+The implementation should:
+
+- Preserve the original PDF.
+- Detect unsupported or empty text extraction.
+- Normalize extracted text.
+- Apply explicitly documented layout rules.
+- Avoid inventing missing values.
+- Preserve a reference to the source document.
+
+Scanned-document OCR is deferred.
+
+### 7.4 XLSX processing
+
+XLSX processing initially uses deterministic workbook and cell parsing.
+
+The implementation should:
+
+- Identify supported worksheets.
+- Read cell values without changing the original workbook.
+- Handle empty and malformed rows.
+- Apply documented header and line-item mapping.
+- Preserve the source document reference.
+- Report unsupported workbook structures.
+
+The initial supported spreadsheet layout must be documented and covered by synthetic test fixtures.
+
+### 7.5 Processing execution model
+
+The initial prototype should use synchronous processing for small, explicitly supported documents.
+
+This keeps infrastructure simple and makes the first end-to-end workflow easier to implement and debug.
+
+The implementation must still:
+
+- Record processing attempts.
+- Capture expected processing failures.
+- Avoid duplicate or inconsistent state changes.
+- Preserve the original file.
+- Allow a controlled retry.
+
+File-size and processing-time limits must be defined before the upload workflow is considered complete.
+
+Background workers and queues may be introduced if actual processing requirements justify them.
+
+---
+
+## 8. Matching architecture
+
+Matching must be deterministic in the initial implementation.
+
+### 8.1 Customer matching
+
+The system should resolve a customer only when a supported identifier produces an unambiguous match.
+
+An ambiguous customer match must remain unresolved.
+
+### 8.2 Product matching
+
+The initial matching hierarchy is:
+
+1. Exact internal product SKU.
+2. Exact customer-specific product mapping.
+3. Unresolved match requiring human review.
+
+Fuzzy matching and AI-based suggestions are deferred.
+
+A product description alone must not be treated as a confirmed product identity.
+
+### 8.3 Delivery-location matching
+
+Delivery locations must be resolved within the selected customer.
+
+An unknown or ambiguous delivery location must be presented for review.
+
+---
+
+## 9. Validation and order lifecycle
+
+The backend owns order validation and state transitions.
+
+The system must distinguish:
+
+- `draft`
+- `processing`
+- `needs_review`
+- `ready_for_approval`
+- `approved`
+- `exported`
+- `processing_failed`
+
+The final state machine and allowed transitions are maintained in `docs/13_ARCHITECTURE_DECISIONS.md`.
+
+Validation must identify specific blocking issues.
+
+An order cannot be approved while required fields are missing, invalid, or ambiguous.
+
+Approval must be an explicit backend operation.
+
+Export must independently verify approval and export eligibility.
+
+---
+
+## 10. API architecture
+
+The frontend communicates with the backend through a versioned REST API.
+
+Initial API base path:
+
+`/api/v1/`
+
+The API will expose resources for:
+
+- Orders.
+- Order lines.
+- Customers.
+- Products.
+- Product mappings.
+- Documents.
+- Processing attempts.
+- Validation.
+- Approval.
+- Audit history.
+- CSV exports.
+
+The API must provide consistent error responses and predictable data contracts.
+
+The frontend must not depend on internal Django model structures.
+
+Detailed endpoints and request/response contracts are maintained in `docs/13_ARCHITECTURE_DECISIONS.md`.
+
+---
+
+## 11. CSV export
+
+CSV generation is implemented on the backend.
+
+The initial prototype uses one documented demonstration format.
+
+The export process must:
+
+- Accept only approved orders.
+- Revalidate export eligibility.
+- Use deterministic column ordering.
+- Apply explicit encoding and delimiter rules.
+- Escape values correctly.
+- Handle numeric and date formatting consistently.
+- Record export history.
+
+The demonstration CSV is not assumed to be compatible with a customer's ERP.
+
+Customer-specific export mapping requires an agreed sample and explicit field specification.
+
+Direct ERP integration is out of scope.
+
+---
+
+## 12. Authentication and access control
+
+Authentication is required before shared, hosted, or real-customer-data use.
+
+A local single-user prototype may temporarily operate without authentication only when it is not exposed to other users or networks.
+
+The backend must own permission checks.
+
+The architecture must support:
+
+- Actor identification.
+- Document access control.
+- Approval permissions.
+- Export permissions.
+- Audit attribution.
+
+The initial role model should remain minimal and must not introduce unnecessary permission complexity.
+
+---
+
+## 13. Security and privacy
+
+The prototype uses synthetic data only.
+
+Minimum requirements:
+
+- No secrets committed to Git.
+- Environment-based configuration.
+- Private document storage.
+- Backend-controlled file access.
+- Upload validation.
+- No raw document content in logs.
+- No external AI processing of real customer content without explicit approval.
+- No unauthenticated network exposure.
+- Documented deletion behavior.
+
+A separate security and data-protection review is required before processing real customer documents.
+
+---
+
+## 14. Testing strategy
+
+Testing must accompany implementation.
+
+### Backend
+
+Test:
+
+- Domain constraints.
+- State transitions.
+- Field provenance.
+- Reprocessing behavior.
+- Matching rules.
+- Validation.
+- Approval restrictions.
+- Export restrictions.
+- Document upload and access.
+- API error handling.
+- `ProcessingError` creation and association with `ProcessingAttempt`.
+- Preservation of previous `ProcessingAttempt` and `ProcessingError` history after retries.
+
+### Frontend
+
+Test:
+
+- Order workspace.
+- Order detail.
+- Editing.
+- Validation warnings.
+- Approval and export availability.
+- Processing errors.
+- API failure handling.
+
+### Integration
+
+Test the complete synthetic workflow:
+
+Upload → Process → Review → Correct → Match → Validate → Approve → Export.
+
+Also test failed extraction, ambiguous matching, invalid orders, and reprocessing after manual correction.
+
+---
+
+## 15. Deferred technical capabilities
+
+The following are explicitly deferred:
+
+- Microservices.
+- Kubernetes.
+- Message brokers.
+- Distributed processing.
+- Background job infrastructure.
+- Direct ERP integration.
+- Inbox monitoring.
+- Multi-tenant SaaS architecture.
+- Customer-facing portals.
+- Mobile applications.
+- General-purpose OCR.
+- AI-driven autonomous order processing.
+- Arbitrary document-layout recognition.
+- Production cloud infrastructure.
+
+These capabilities require evidence of customer need and a separate technical decision.
+
+---
+
+## 16. Relationship to other documents
+
+| Document | Responsibility |
+|---|---|
+| `01_PRODUCT_BRIEF.md` | Product concept |
+| `02_MVP_SCOPE.md` | MVP boundaries |
+| `03_PRIMARY_WORKFLOW.md` | User workflow |
+| `04_CUSTOMER_AND_MARKET_HYPOTHESES.md` | Market assumptions |
+| `06_VALIDATION_PLAN.md` | Customer validation |
+| `07_OPEN_DECISIONS.md` | Unresolved questions |
+| `08_GLOSSARY.md` | Shared terminology |
+| `09_AI_INSTRUCTIONS.md` | AI collaboration rules |
+| `10_DEVELOPMENT_PLAN.md` | Strategic development roadmap |
+| `11_CURSOR_TASK_PLAN.md` | Discovery and approval-gate tasks |
+| `12_APPLICATION_DEVELOPMENT_PLAN.md` | Implementation sequence |
+| `13_ARCHITECTURE_DECISIONS.md` | Technical architecture and contracts |
+
+If this document and the architecture decision record disagree, implementation must stop until the discrepancy is resolved.
+
+---
+
+## 17. Current technical status
+
+| Area | Status |
+|---|---|
+| Frontend direction | Proposed |
+| Backend direction | Proposed |
+| Database | Proposed |
+| File storage | Proposed |
+| Domain model | Requires final contract approval |
+| State machine | Requires final contract approval |
+| API contracts | Requires final contract approval |
+| Document layouts | Synthetic layouts to be defined |
+| CSV format | Demonstration contract to be defined |
+| Authentication | Required before shared/hosted use |
+| Production deployment | Not selected |
+| Real customer data | Not authorised |
+| External AI processing | Not authorised |
+
+**Current status:** Technical direction aligned with Architecture Decisions v1.0. Final approval remains with the Product Owner.

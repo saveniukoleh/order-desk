@@ -32,16 +32,20 @@ This document must be approved by the Product Owner before implementation begins
 
 The following documents define the project:
 
-- `docs/01_PRODUCT_BRIEF.md` — product vision and problem.
-- `docs/02_MVP_SCOPE.md` — MVP boundaries.
-- `docs/03_PRIMARY_WORKFLOW.md` — primary user workflow.
-- `docs/05_TECHNICAL_DIRECTION.md` — initial technical direction.
-- `docs/10_DEVELOPMENT_PLAN.md` — development strategy.
-- `docs/11_CURSOR_TASK_PLAN.md` — implementation task structure.
-- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — application implementation phases.
-- `docs/13_ARCHITECTURE_DECISIONS.md` — approved technical architecture.
+- `docs/01_PRODUCT_BRIEF.md` — product vision and problem hypothesis.
+- `docs/02_MVP_SCOPE.md` — MVP boundaries and release conditions.
+- `docs/03_PRIMARY_WORKFLOW.md` — proposed primary user workflow and business rules.
+- `docs/05_TECHNICAL_DIRECTION.md` — provisional technical direction and constraints.
+- `docs/10_DEVELOPMENT_PLAN.md` — strategic development roadmap and approval gates.
+- `docs/11_CURSOR_TASK_PLAN.md` — customer discovery, validation, and product decision tasks.
+- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — proposed application implementation phases and acceptance criteria.
+- `docs/13_ARCHITECTURE_DECISIONS.md` — proposed architecture and technical contracts, pending explicit Product Owner approval.
+
+This document describes a proposed architecture. It does not become an approved technical baseline until the Product Owner explicitly approves it after completion of Phase 0.
 
 If a technical decision conflicts with a product requirement, the product requirement takes precedence.
+
+If two documents conflict, implementation of the affected functionality must stop until the conflict is resolved and the relevant documents are updated.
 
 ---
 
@@ -363,7 +367,7 @@ Quantity, unit, product and price must be validated according to the approved bu
 
 ### 6.7 Document
 
-Represents an uploaded source document.
+Represents an uploaded source document associated with an order.
 
 Proposed fields:
 
@@ -376,9 +380,48 @@ Proposed fields:
 - `checksum`
 - `uploaded_at`
 - `uploaded_by`
-- `processing_status`
+- `status`
+- `created_at`
+- `updated_at`
 
-The original file must remain available for inspection while the order is being reviewed.
+The original file must remain preserved and available for inspection while the associated order is being reviewed, subject to applicable deletion and retention rules.
+
+#### Document lifecycle
+
+Proposed document statuses:
+
+| Status | Meaning |
+|---|---|
+| `uploaded` | The original file has been successfully received and stored. |
+| `processing` | A processing attempt is currently running for this document. |
+| `processed` | A processing attempt completed successfully and produced extraction results. |
+| `processing_failed` | The latest processing attempt failed due to a technical or unexpected processing error. |
+| `unsupported` | The file was received, but its content or layout cannot be processed by the currently supported deterministic pipeline. |
+| `deleted` | The document has been explicitly deleted according to the applicable deletion rules. |
+
+#### Proposed transitions
+
+| Current status | Allowed next status | Condition |
+|---|---|---|
+| `uploaded` | `processing` | Processing is started. |
+| `processing` | `processed` | Processing completes successfully. |
+| `processing` | `processing_failed` | A technical or unexpected processing error occurs. |
+| `processing` | `unsupported` | The content or layout is not supported by the current pipeline. |
+| `processing_failed` | `processing` | A new processing attempt is started. |
+| `processed` | `processing` | An authorised reprocessing attempt is started. |
+| `unsupported` | `processing` | An authorised attempt is started after the processing capability or configuration changes. |
+| Any non-deleted status | `deleted` | An authorised deletion operation is completed. |
+
+#### Lifecycle rules
+
+- `uploaded` means the file has been stored successfully; it does not mean that an order has been extracted or validated.
+- `processed` means document processing completed successfully. It does not mean that all order fields are correct or that the order is ready for approval.
+- `processing_failed` represents a processing failure, not an order failure.
+- `unsupported` represents a known format, content, or layout limitation rather than an unexpected technical failure.
+- A document may have multiple processing attempts over its lifetime.
+- Reprocessing must create a new `ProcessingAttempt` and preserve previous attempts.
+- The document's status represents its current processing lifecycle state, not the lifecycle state of the associated order.
+- Document deletion must follow explicit authorisation and must not silently erase required audit history.
 
 ### 6.8 ProcessingAttempt
 
@@ -394,32 +437,97 @@ Proposed fields:
 - `processor_version`
 - `error_summary`
 
-Reprocessing creates a new attempt rather than erasing the previous attempt.
+Proposed processing-attempt statuses:
 
-### 6.9 Field provenance
+- `running`
+- `succeeded`
+- `failed`
+- `unsupported`
 
-Every important order field and order-line field must preserve its origin.
+Each attempt is an independent historical record. A new attempt must not overwrite or erase previous attempts.
 
-Proposed provenance categories:
+The attempt status describes the outcome of that particular attempt. The associated Document status describes the document's current processing state.
 
-- `extracted` — obtained from a source document.
-- `suggested` — proposed by a matching or assistance mechanism.
-- `human_confirmed` — explicitly entered or confirmed by an employee.
+Structured processing errors and their relationship to ProcessingAttempt must be defined in the Phase 0 data contract.
 
-The implementation may use dedicated field-value records or structured field metadata, depending on the final schema design.
+### 6.9 ProcessingError
 
-Regardless of implementation, the following information must be recoverable:
+Represents a structured error produced during a document processing attempt.
 
-- Current value.
-- Origin of the value.
-- Source document or processing attempt, when applicable.
-- Whether a human changed or confirmed it.
-- Who made the change.
-- When the change occurred.
+A ProcessingAttempt may have zero, one, or multiple associated ProcessingError records.
 
-A later extraction must never silently overwrite a human-confirmed value.
+Proposed fields:
 
-### 6.10 AuditEvent
+- `id`
+- `processing_attempt_id`
+- `category`
+- `code`
+- `message`
+- `stage`
+- `retryable`
+- `created_at`
+- `metadata`
+
+Field definitions:
+
+- `category` identifies the general type of processing error, such as `unsupported_document`, `document_reading`, `extraction`, `normalization`, or `internal`. A technical failure inside the matching pipeline may also be recorded as a processing error. An unresolved or ambiguous customer or product match is not a processing error.
+- `code` is a stable machine-readable identifier for the specific error.
+- `message` is a safe, human-readable explanation suitable for displaying to the operator.
+- `stage` identifies the processing pipeline stage where the error occurred.
+- `retryable` indicates whether retrying the processing attempt may reasonably resolve the error.
+- `metadata` contains limited structured diagnostic context and must not contain unnecessary raw document content or sensitive information.
+
+ProcessingError records are immutable historical records. A new processing attempt creates new error records rather than modifying errors from previous attempts.
+
+The ProcessingAttempt remains the authoritative record of the overall attempt outcome (`succeeded`, `failed`, or `unsupported`). ProcessingError records explain individual errors within that attempt.
+
+An unsupported document must be represented by the `unsupported` ProcessingAttempt outcome and an appropriate structured error where applicable. A technical processing failure must use the `failed` outcome and an appropriate structured error.
+
+Non-blocking validation warnings and unresolved order fields are not ProcessingErrors. They belong to the order validation and review model.
+
+The exact error codes, categories, response representation, and retry policy must be finalized in the Phase 0 technical contracts.
+
+### 6.10 Field provenance
+
+Every important order header field and order-line field must preserve its origin and change history.
+
+The system uses the following provenance categories:
+
+- `extracted` — a value obtained from a source document by the processing pipeline.
+- `suggested` — a value proposed by a system mechanism, such as customer or product matching, but not yet confirmed by an employee.
+- `human_confirmed` — a value explicitly entered, corrected, or confirmed by an employee.
+
+These categories describe the origin and confirmation state of a value. They must not be mixed with processing operations or technical metadata.
+
+The following are metadata or processing details, not additional provenance categories:
+
+- Source document and source location.
+- Processing attempt that produced the value.
+- Normalization or transformation applied to the extracted value.
+- Employee responsible for a correction or confirmation.
+- Timestamps and change history.
+
+For each important field, the system must be able to recover:
+
+- The current value, including an explicit unresolved or empty state where applicable.
+- Its current provenance category.
+- The source document and processing attempt, when applicable.
+- The original extracted value when normalization or correction changes its representation.
+- The employee who entered, corrected, or confirmed the value, when applicable.
+- When the value was created, changed, or confirmed.
+- Previous values and their provenance through the audit or field-change history.
+
+A suggested value must not be treated as confirmed merely because the system selected it as the best candidate.
+
+A human-confirmed value must remain distinguishable from extracted and suggested values, even when it happens to equal the extracted value.
+
+The logical data contract must be consistent across order header fields and order-line fields. The exact database representation, including whether field metadata and value history use dedicated records or structured metadata, must be finalized in the Phase 0 data contract.
+
+A later processing attempt must never silently overwrite a human-confirmed value. New extraction results must be preserved as new candidates or processing results and made available for comparison and review.
+
+The backend is responsible for enforcing these rules.
+
+### 6.11 AuditEvent
 
 Represents a significant action in the system.
 
@@ -446,7 +554,7 @@ Proposed fields:
 
 Audit metadata must not contain unnecessary raw document content or sensitive information.
 
-### 6.11 ExportRecord
+### 6.12 ExportRecord
 
 Represents a generated CSV export.
 
@@ -494,16 +602,29 @@ The final transition rules must be documented and tested before implementation.
 
 ### 7.2 Reprocessing
 
+Reprocessing creates a new ProcessingAttempt. Previous attempts and their results must remain available for audit and comparison.
+
 Reprocessing must preserve:
 
 - Original uploaded documents.
-- Previous processing attempts.
-- Human-confirmed values.
-- Audit history.
+- Previous processing attempts and their outcomes.
+- Existing human-confirmed values.
+- Field-change and audit history.
+- Existing order approval and export history.
 
-New extraction results must be compared with existing values.
+New extraction results must not silently replace current field values.
 
-Conflicts must be presented for review rather than silently applied.
+For each field:
+
+- If the current value is `human_confirmed`, it must remain unchanged by automated reprocessing.
+- If a new extraction result differs from the current value, the difference must be preserved and made visible for review.
+- If a new suggestion differs from the current value, it must remain a suggestion until explicitly confirmed by an employee.
+- If a field has no current value, a new extraction result may be proposed as `extracted`, subject to the normal validation and review process.
+- Reprocessing must not automatically approve an order or make it eligible for export.
+
+The system must preserve enough information to compare the current field value with new extraction results and identify which processing attempt produced each result.
+
+The backend must enforce these rules. Exact conflict-resolution behavior and the database representation of field candidates and history must be finalized in the Phase 0 data contract.
 
 ---
 
@@ -515,14 +636,36 @@ Proposed base path:
 
 `/api/v1/`
 
-### 8.1 Orders
+### 8.1 Orders and order intake
 
 Proposed endpoints:
 
 - `GET /api/v1/orders/`
-- `POST /api/v1/orders/`
 - `GET /api/v1/orders/{id}/`
 - `PATCH /api/v1/orders/{id}/`
+- `POST /api/v1/orders/intake/`
+
+The initial MVP uses upload-first intake.
+
+`POST /api/v1/orders/intake/` is the single entry point for creating an order from an uploaded document.
+
+The endpoint must:
+
+- Accept a PDF or XLSX file using `multipart/form-data`.
+- Validate the uploaded file type and size.
+- Store the original file.
+- Create a new `Order` with initial status `draft`.
+- Create a linked `Document` record referencing the new order.
+- Start document processing and create a corresponding `ProcessingAttempt`, according to the agreed processing execution model.
+- Return identifiers and current statuses for the created records.
+
+The database records for the Order, Document, and initial ProcessingAttempt must be created consistently. File storage failures must be handled through explicit cleanup or recovery behavior because external file storage is not part of the database transaction.
+
+The initial MVP does not require the employee to create an Order before uploading a document.
+
+A separate order-creation endpoint is not required for the initial upload-first workflow. It may be introduced later only if a validated use case requires manual order creation without document intake.
+
+The exact request fields, response schema, validation errors, and failure behavior must be defined in the Phase 0 API contract.
 
 ### 8.2 Order lines
 
@@ -535,12 +678,19 @@ Deletion rules must preserve relevant audit history.
 
 ### 8.3 Documents
 
-- `POST /api/v1/orders/{id}/documents/`
+Proposed endpoints:
+
 - `GET /api/v1/documents/{id}/`
 - `GET /api/v1/documents/{id}/content/`
 - `POST /api/v1/documents/{id}/process/`
 
-Document access must be controlled by the backend.
+Document upload and initial record creation are handled exclusively through `POST /api/v1/orders/intake/` in the initial MVP.
+
+The processing endpoint starts an authorised new processing attempt for an existing Document. It must not create a new Order or Document.
+
+Every processing retry creates a new `ProcessingAttempt` and preserves previous attempts and their results.
+
+Document access must be controlled by the backend. The original file must not be publicly accessible through a direct storage URL.
 
 ### 8.4 Catalogue and mappings
 
@@ -753,24 +903,33 @@ A production security and data-protection review is required before processing r
 
 ## 14. Error handling and observability
 
-Errors must be visible and actionable.
+Errors must be visible, structured, and actionable.
 
-The architecture should distinguish:
+The architecture must distinguish between:
 
-- Upload errors.
-- Unsupported file formats.
-- Extraction errors.
-- Matching errors.
-- Validation errors.
+- Upload and file-validation errors.
+- Unsupported document formats, content, or layouts.
+- Document-reading and extraction errors.
+- Normalization errors.
+- Customer or product matching errors.
+- Order validation issues.
 - Approval errors.
 - Export errors.
-- Unexpected system errors.
+- Unexpected internal system errors.
 
-Expected processing errors must be stored as structured records.
+Processing errors must be recorded as structured `ProcessingError` records associated with the relevant `ProcessingAttempt`, as defined in Section 6.9.
 
-Logs should contain technical context needed for debugging without unnecessarily exposing customer or document data.
+Each ProcessingError must provide a stable error code, category, processing stage, safe human-readable message, retryability information, and limited diagnostic metadata.
 
-A failed processing attempt must not silently disappear or leave the order in an unclear state.
+The `ProcessingAttempt` records the overall outcome of an individual processing run. Its associated ProcessingError records explain the errors that occurred during that run.
+
+Order validation issues and unresolved fields must remain separate from ProcessingError records. A missing or ambiguous product match, for example, may require human review without representing a technical processing failure.
+
+Logs must contain sufficient technical context for debugging without unnecessarily exposing customer data, original document content, credentials, or other sensitive information.
+
+A failed or unsupported processing attempt must remain visible in the processing history. Retrying must create a new ProcessingAttempt and preserve all previous attempts and their associated errors.
+
+Error handling and retry behavior must be enforced by the backend.
 
 ---
 

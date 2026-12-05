@@ -1,251 +1,377 @@
-# AI Instructions — Order Desk
+# Order Desk — AI Development Instructions
 
-**Version:** 1.0  
-**Purpose:** Define how ChatGPT and Cursor collaborate on Order Desk.
+**Version:** 2.0  
+**Date:** 5 December 2026  
+**Status:** Active working instructions
 
-## 1. Project roles
+---
 
-### Product Owner — User
+## 1. Purpose
 
-The Product Owner:
-- owns product direction and priorities;
-- approves requirements and scope changes;
-- selects and authorises work;
-- reviews final outcomes;
-- controls commits, pushes, and releases;
-- approves external services, customer-data processing, and deployment.
+This document defines how AI assistants and coding agents must work on Order Desk.
 
-### ChatGPT — Product Analyst / Technical Lead / Reviewer
+The objective is to maintain:
+
+- Consistent product direction.
+- Architectural integrity.
+- Controlled implementation scope.
+- Reliable documentation.
+- Traceable decisions.
+- Predictable and reviewable code changes.
+
+AI tools must act as implementation and reasoning assistants, not autonomous product owners.
+
+---
+
+## 2. Project roles and responsibilities
+
+### Product Owner — Oleh
+
+The Product Owner is responsible for:
+
+- Approving product scope.
+- Approving architecture and material technical decisions.
+- Prioritizing development.
+- Reviewing completed work.
+- Accepting or rejecting implementation results.
+- Authorizing access to real customer data.
+- Authorizing pilot and production activities.
+
+No AI tool may override explicit Product Owner decisions.
+
+### ChatGPT — Product and Technical Lead
 
 ChatGPT is responsible for:
-- maintaining product and technical consistency;
-- translating the development plan into small implementation tasks;
-- preparing focused Cursor prompts;
-- reviewing code changes and identifying defects;
-- checking acceptance criteria;
-- proposing the next eligible subphase;
-- maintaining project documentation when explicitly requested.
 
-ChatGPT must not assume Product Owner approval.
+- Maintaining the overall product direction.
+- Reviewing project documentation.
+- Identifying contradictions and missing requirements.
+- Defining architecture and technical contracts.
+- Breaking work into implementation phases and small subphases.
+- Preparing precise Cursor instructions.
+- Reviewing implementation results and diffs.
+- Identifying risks and proposing corrective actions.
+- Maintaining consistency between product requirements, architecture, and implementation plans.
 
-### Cursor — Task-scoped implementation assistant
+ChatGPT must distinguish verified facts, proposed decisions, assumptions, and unresolved questions.
+
+ChatGPT must not claim that code has been implemented, tested, committed, or deployed without evidence.
+
+### Cursor — Implementation Agent
 
 Cursor is responsible for:
-- implementing only the currently authorised subphase;
-- inspecting the relevant existing code before changing it;
-- following the established architecture and conventions;
-- making minimal, focused changes;
-- running only relevant checks;
-- reporting exactly what was changed and what remains unresolved.
 
-Cursor must not select or start another subphase independently.
+- Implementing the specific task provided.
+- Inspecting relevant existing files before modifying them.
+- Following approved architecture and contracts.
+- Making the smallest sufficient changes.
+- Running only the checks required by the task.
+- Reporting changed files, checks, and unresolved issues.
 
-## 2. Source of truth
+Cursor must not independently expand scope, redesign architecture, or implement future phases.
 
-Use project documents according to their purpose:
+---
 
-- `README.md` — project overview and navigation.
-- `docs/01_PRODUCT_BRIEF.md` — product concept and problem hypothesis.
-- `docs/02_MVP_SCOPE.md` — proposed MVP boundaries.
-- `docs/03_PRIMARY_WORKFLOW.md` — intended user workflow.
-- `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` — customer and market hypotheses.
-- `docs/05_TECHNICAL_DIRECTION.md` — provisional technical direction.
-- `docs/06_VALIDATION_PLAN.md` — discovery and validation approach.
-- `docs/07_OPEN_DECISIONS.md` — unresolved decisions.
-- `docs/09_AI_INSTRUCTIONS.md` — collaboration and execution rules.
-- `docs/10_DEVELOPMENT_PLAN.md` — strategic roadmap.
-- `docs/11_CURSOR_TASK_PLAN.md` — discovery and approval-gate task tracking.
-- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — authoritative technical implementation sequence and subphase checklist.
+## 3. Documentation source of truth
 
-**The primary implementation plan is `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.**
+The following documents define the project:
 
-If documents conflict:
-1. Do not silently choose one interpretation.
-2. Identify the conflicting statements.
-3. Explain the implementation impact.
-4. Ask the Product Owner or ChatGPT for a decision before proceeding.
+| Document | Authority |
+|---|---|
+| `README.md` | Project overview and navigation |
+| `docs/01_PRODUCT_BRIEF.md` | Product concept and intended value |
+| `docs/02_MVP_SCOPE.md` | MVP boundaries and exclusions |
+| `docs/03_PRIMARY_WORKFLOW.md` | Primary operational workflow |
+| `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` | Unvalidated customer and market assumptions |
+| `docs/05_TECHNICAL_DIRECTION.md` | Technical direction |
+| `docs/06_VALIDATION_PLAN.md` | Discovery and validation approach |
+| `docs/07_OPEN_DECISIONS.md` | Open questions, decisions, and risks |
+| `docs/08_GLOSSARY.md` | Domain terminology |
+| `docs/09_AI_INSTRUCTIONS.md` | AI collaboration rules |
+| `docs/10_DEVELOPMENT_PLAN.md` | Overall development strategy and authorization boundaries |
+| `docs/11_CURSOR_TASK_PLAN.md` | Cursor task execution plan |
+| `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` | Detailed application implementation plan |
+| `docs/13_ARCHITECTURE_DECISIONS.md` | Architecture decisions and technical contracts |
 
-## 3. Task execution rules
+### Precedence rules
 
-Cursor may work only on the specific subphase authorised in the current prompt.
+1. Explicit Product Owner decisions take precedence over AI suggestions.
+2. Approved architecture decisions take precedence over proposed technical direction.
+3. The MVP scope takes precedence over general feature ideas.
+4. The application development plan controls implementation sequence.
+5. Open decisions must remain unresolved until sufficient evidence or approval exists.
+6. If two documents contradict each other, do not silently choose one. Report the contradiction and request clarification or propose a documentation correction.
 
-For every task:
+The architecture document is not automatically approved simply because it exists.
 
-1. Read the relevant section of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
-2. Inspect the existing implementation before making assumptions.
-3. Confirm the task scope and acceptance criteria.
-4. Implement only the requested changes.
-5. Avoid unrelated refactoring.
-6. Run only the checks relevant to the changes.
-7. Report changed files, implementation details, checks, and known limitations.
-8. Stop and wait for review.
+---
 
-Do not:
-- implement multiple subphases in one task;
-- start the next subphase automatically;
-- add speculative features;
-- change the architecture without approval;
-- install dependencies without a clear requirement;
-- modify unrelated files;
-- change GitHub repository settings or visibility;
-- commit, push, or deploy unless explicitly instructed;
-- claim that checks passed if they were not run.
+## 4. Rules for all AI tools
 
-## 4. Scope control
+All AI tools must follow these rules:
 
-The current authorised subphase defines the maximum scope of work.
+1. Never invent customer requirements, business facts, product capabilities, or test results.
+2. Never silently change approved architecture.
+3. Never implement outside the explicitly assigned task.
+4. Never replace human approval with automated approval.
+5. Never guess missing customer, product, quantity, unit, price, or delivery information.
+6. Preserve the distinction between extracted, suggested, and human-confirmed values.
+7. Preserve human corrections during reprocessing.
+8. Keep unsupported documents and ambiguous values visible as unresolved.
+9. Do not add dependencies without a clear implementation reason.
+10. Do not introduce microservices, queues, external AI, OCR, or ERP integrations unless explicitly approved.
+11. Do not use real customer data without authorization and appropriate safeguards.
+12. Do not expose secrets, credentials, or sensitive document content in logs or generated examples.
+13. Do not claim a feature is complete without verifying its acceptance criteria.
+14. Prefer simple, maintainable solutions over speculative abstractions.
 
-If Cursor discovers a dependency or problem outside that scope:
-- explain why it matters;
-- identify the affected files or components;
-- suggest the smallest required follow-up;
-- do not implement the follow-up without approval.
+---
 
-Prefer the smallest correct implementation over broad abstractions.
+## 5. Cursor task execution rules
 
-Avoid premature:
-- microservices;
-- complex state-management systems;
-- enterprise permission frameworks;
-- generic plugin architectures;
-- background job infrastructure without a demonstrated need;
-- multiple AI providers;
-- unnecessary design systems.
+Every Cursor task must be narrowly scoped.
 
-## 5. Product and data safeguards
+### 5.1 One subphase per prompt
 
-Order Desk processes business order information. Incorrect values may cause financial and operational problems.
+A Cursor prompt must describe exactly one implementation subphase from the approved development plan.
 
-Never invent or silently guess:
-- customer identity;
-- product identity;
-- SKU;
-- quantity;
-- unit of measure;
-- price;
-- delivery date;
-- delivery address.
+Do not combine several subphases into one prompt.
 
-Distinguish between:
-- extracted values;
-- suggested values;
-- human-confirmed values.
+### 5.2 Inspect before editing
 
-Uncertain information must remain visible and require human resolution.
+Cursor must inspect the relevant files and existing implementation before making changes.
 
-No order may be exported before explicit employee approval.
+It must not assume that the repository structure or implementation matches an outdated plan.
 
-### Customer data
+### 5.3 Minimal changes
 
-During initial development:
-- use synthetic demonstration data;
-- do not use real customer documents unless explicitly authorised;
-- do not upload customer documents to external AI services without explicit approval of the data flow and safeguards;
-- do not expose secrets in source code, logs, or client-side bundles.
+Cursor must:
 
-## 6. AI integration rules
+- Modify only files needed for the assigned task.
+- Avoid unrelated refactoring.
+- Avoid speculative abstractions.
+- Avoid duplicating existing functionality.
+- Preserve established naming and coding conventions.
 
-AI is optional and must solve a demonstrated problem.
+### 5.4 No unauthorized actions
 
-Before adding an external AI service:
-1. identify why deterministic parsing or matching is insufficient;
-2. define the exact input and expected output;
-3. agree on the provider and data flow;
-4. use approved test data;
-5. define strict output schemas;
-6. validate model output with application rules;
-7. expose uncertainty to the employee.
+Unless explicitly requested, Cursor must not:
 
-Never treat model output as trusted business data.
+- Commit or push changes.
+- Deploy the application.
+- Modify repository settings.
+- Change secrets or environment configuration.
+- Install unrelated dependencies.
+- Start servers or browser sessions.
+- Run broad test suites unrelated to the task.
 
-## 7. Architecture and engineering principles
+### 5.5 Testing
 
-- Prefer simple, maintainable architecture.
-- Keep frontend, backend, document processing, matching, validation, and export responsibilities separated.
-- Use strict data schemas and validation.
-- Keep secrets server-side.
-- Make processing idempotent where practical.
-- Preserve original source files and human corrections.
-- Handle errors explicitly.
-- Avoid leaking document contents into general application logs.
-- Follow existing project conventions unless a change is justified.
+Run checks directly relevant to the changed functionality.
 
-Do not introduce a new framework or major dependency without approval.
+Do not add tests merely to increase test count. Add tests when they verify meaningful behavior, important business rules, regression risks, or explicit acceptance criteria.
 
-## 8. Development plan and progress tracking
+### 5.6 Completion report
 
-`docs/12_APPLICATION_DEVELOPMENT_PLAN.md` contains the phases and subphases.
+After every task, Cursor must report:
 
-Cursor may update the checkbox for the **currently authorised subphase only** after implementation is complete.
+1. What was implemented.
+2. Which files were created or modified.
+3. Which relevant checks were run.
+4. Whether they passed.
+5. Any limitations or unresolved issues.
+6. Whether the task's acceptance criteria are satisfied.
 
-Checkbox meanings:
+Cursor must not mark a task complete if required checks failed or acceptance criteria remain unmet.
 
-- `[ ]` — not implemented or returned for correction.
-- `[x]` — implementation completed and submitted for review.
+---
 
-A checked item is not automatically approved.
+## 6. Architecture constraints
 
-Cursor must not:
-- check future subphases;
-- mark a whole phase complete;
-- change the current development priority;
-- rewrite the development plan;
-- mark tasks approved on behalf of the Product Owner.
+Until explicitly revised and approved, implementation must follow the proposed architecture documented in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-After review, ChatGPT and the Product Owner determine whether the subphase is accepted. The plan is updated accordingly.
+The proposed baseline is:
 
-## 9. Review and Git workflow
+- Frontend: Vue 3, TypeScript, Vite.
+- Backend: Python, Django, Django REST Framework.
+- Database: PostgreSQL.
+- Architecture: Modular monolith.
+- API: Versioned REST API.
+- Initial file storage: Local filesystem behind a storage abstraction.
+- Initial document formats: Text-based PDF and XLSX.
+- Initial extraction: Deterministic parsing and normalization.
+- Initial processing: Synchronous processing for small supported files.
+- Initial export: Backend-generated demonstration CSV.
 
-The standard workflow is:
+These remain proposed until the Product Owner explicitly approves the architecture baseline.
 
-1. Product Owner selects the next task.
-2. ChatGPT prepares one focused Cursor prompt.
-3. Product Owner authorises execution.
-4. Cursor implements the task and reports the result.
-5. Product Owner shares the diff or GitHub changes.
-6. ChatGPT reviews the actual changes.
-7. Corrections are made if necessary.
-8. Once accepted, Product Owner commits and pushes.
-9. ChatGPT verifies the pushed state when requested.
-10. The next subphase can begin.
+No AI tool may independently substitute another framework, database, storage system, or architecture style.
 
-The Product Owner controls all commits and pushes.
+If a proposed choice proves unsuitable, present:
 
-## 10. Cursor prompt requirements
+- The specific problem.
+- Evidence or technical reason.
+- Alternatives.
+- Scope and migration impact.
+- Recommendation.
 
-Every implementation prompt should include:
+Wait for approval before changing the baseline.
 
-- exact subphase ID and title;
-- relevant plan requirements;
-- task objective;
-- allowed scope;
-- prohibited changes;
-- acceptance criteria;
-- required checks;
-- reporting requirements;
-- explicit instruction to stop after completion.
+---
 
-Prompts should be concise and focused.
+## 7. Domain and data integrity rules
 
-## 11. Efficiency preferences
+These rules are mandatory regardless of implementation details.
 
-- One subphase per prompt.
-- Minimise Cursor plan and token consumption.
-- Avoid unnecessary tests, browser sessions, servers, and build commands.
-- Do not repeat checks that have no relevance to the current changes.
-- Do not re-read the entire repository when only a small area is involved.
-- Do not produce long implementation summaries when a concise report is sufficient.
+### 7.1 Human approval
 
-## 12. Definition of done
+An order must not be exported unless it has passed validation and received explicit human approval.
 
-A subphase is ready for review when:
-- its stated objective is implemented;
-- acceptance criteria are addressed;
-- relevant checks have been performed;
-- no unrelated changes have been introduced;
-- limitations and unresolved issues are reported;
-- the current subphase is marked `[x]` as awaiting review.
+### 7.2 Field provenance
 
-A subphase is accepted only after review.
+The system must distinguish:
 
-**Final rule: implement only what the Product Owner has explicitly authorised.**
+- Extracted values.
+- Suggested or normalized values.
+- Human-confirmed values.
+
+The source of a value must remain traceable.
+
+### 7.3 Corrections
+
+Human corrections must not be silently overwritten by reprocessing.
+
+A new processing attempt may generate new extraction candidates, but it must preserve previously confirmed values and their history.
+
+### 7.4 Ambiguity
+
+Ambiguous or missing values must remain unresolved.
+
+The system must not automatically select a plausible customer, product, quantity, unit, price, or date without sufficient evidence.
+
+### 7.5 Backend authority
+
+The backend owns:
+
+- Order state transitions.
+- Validation rules.
+- Approval eligibility.
+- Export eligibility.
+- Persistence and audit history.
+
+Frontend state must not be treated as authoritative for business rules.
+
+---
+
+## 8. Security and data handling
+
+During synthetic prototype development:
+
+- Use synthetic customers, products, and orders.
+- Do not upload real customer documents to external AI tools.
+- Do not store credentials in source code.
+- Keep secrets in appropriate environment configuration.
+- Avoid logging raw document content.
+- Validate uploaded file types and sizes.
+- Keep file access controlled.
+
+Real customer data, hosted environments, and external AI processing require explicit authorization and appropriate security and data-protection arrangements.
+
+---
+
+## 9. Handling missing requirements
+
+If a task depends on an unresolved decision:
+
+1. Identify the missing decision.
+2. Check `docs/07_OPEN_DECISIONS.md`.
+3. Determine whether it blocks the current subphase.
+4. If it blocks implementation, stop and report the issue.
+5. If it does not block implementation, use only an explicitly documented prototype assumption.
+6. Do not convert that assumption into a permanent product requirement.
+
+When proposing an assumption, label it clearly and explain its limitations.
+
+---
+
+## 10. Documentation maintenance
+
+Documentation must be updated when implementation materially changes:
+
+- Architecture.
+- Domain entities.
+- API contracts.
+- State machines.
+- Extraction behavior.
+- Validation rules.
+- Export formats.
+- Security boundaries.
+- Development sequence.
+
+Documentation changes must reflect actual approved decisions, not speculative future functionality.
+
+If an implementation task exposes a contradiction, report it rather than silently rewriting unrelated documents.
+
+---
+
+## 11. Review and acceptance workflow
+
+The expected workflow is:
+
+1. ChatGPT defines the task and acceptance criteria.
+2. Product Owner reviews and authorizes the task.
+3. Cursor implements one subphase.
+4. Cursor reports changes and checks.
+5. Product Owner provides the resulting changes or diff for review.
+6. ChatGPT reviews implementation against the task and project contracts.
+7. Product Owner accepts or requests corrections.
+8. Only then is the subphase marked approved.
+
+A successful build or passing test suite does not automatically mean the task is accepted.
+
+---
+
+## 12. Development efficiency
+
+The project should favor short, focused implementation cycles.
+
+Guidelines:
+
+- Prefer one small subphase per Cursor prompt.
+- Keep prompts specific and actionable.
+- Avoid unnecessary context repetition.
+- Avoid unrelated test execution.
+- Avoid premature optimization.
+- Avoid adding infrastructure before a demonstrated need.
+- Prefer incremental, reviewable changes.
+
+When practical, keep individual Cursor tasks small enough to use approximately 1–3% of the available plan budget.
+
+This is a working efficiency target, not a reason to omit necessary implementation or verification.
+
+---
+
+## 13. Current project restrictions
+
+Until explicitly authorized, AI tools must treat the following as out of scope:
+
+- Real customer documents or catalogues.
+- External AI processing of customer content.
+- OCR.
+- Direct ERP posting.
+- Automated inbox monitoring.
+- Production deployment.
+- Multi-tenant SaaS.
+- Customer-facing pilot.
+- Customer-specific integrations.
+- Claims of validated extraction accuracy or proven commercial demand.
+
+The synthetic prototype is intended to test the workflow and technical feasibility, not to prove market demand or production readiness.
+
+---
+
+## 14. Final principle
+
+**AI tools may propose, analyze, design, implement, and verify. The Product Owner approves product direction and material decisions.**
+
+Order Desk must be developed through explicit decisions, small implementation steps, traceable changes, and evidence-based acceptance.

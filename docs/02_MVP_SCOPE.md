@@ -39,15 +39,35 @@ Extract, where present:
 - Require explicit approval before export.
 
 ### E. Export
-- Export approved orders to a documented CSV format.
-- Include validation errors and a clear export status.
-- The CSV schema must be agreed with the first pilot customer.
+
+- Export approved orders to a deterministic demonstration CSV format with one documented, fixed schema.
+- Generate the CSV only after backend validation confirms that the order is explicitly approved and eligible for export.
+- Record the export event and expose a clear export status.
+- Make validation errors visible before approval and export.
+- Use synthetic data for the initial demonstration export.
+
+The demonstration CSV is intended to validate the order review, approval, and export workflow. It is not a customer-specific ERP import format and does not represent a direct ERP integration.
+
+A customer-specific ERP import format must be defined and validated separately for each pilot, based on the customer's ERP requirements, field mapping, encoding, delimiter, and import procedure.
+
+The ERP remains the system of record. The customer continues the existing ERP import process outside Order Desk.
 
 ### F. Basic operational controls
-- Basic authentication for pilot users.
-- Clear processing states: uploaded, processing, needs review, approved, exported, failed.
-- Error logging sufficient to diagnose failed documents.
-- Basic audit trail for corrections and approval.
+
+- Basic authentication for pilot users, subject to the applicable pilot authorisation and security requirements.
+- Use the proposed order lifecycle defined in `docs/03_PRIMARY_WORKFLOW.md`:
+  - `draft`
+  - `processing`
+  - `needs_review`
+  - `ready_for_approval`
+  - `approved`
+  - `exported`
+  - `processing_failed`
+- Keep document-intake and document-processing states separate from the order lifecycle.
+- Provide clear processing errors and recovery information for failed documents.
+- Maintain an audit trail for order status transitions, human corrections, approval, and export events.
+- Enforce lifecycle transitions and export eligibility on the backend.
+- Do not allow export unless the order has been explicitly approved and passes the required validation checks.
 
 ## 2.3 Explicitly excluded from MVP
 
@@ -77,10 +97,45 @@ The first pilot should measure:
 
 Thresholds must be agreed with the pilot customer before the pilot begins. Do not invent universal accuracy targets before inspecting the documents.
 
-## 2.5 Release gates
 
-- **Gate 0 — Discovery:** confirm repeated pain and access to representative documents.
-- **Gate 1 — Feasibility:** test extraction and catalogue matching on anonymised samples.
-- **Gate 2 — Pilot readiness:** agree workflow, CSV schema, data handling, and success metrics.
-- **Gate 3 — MVP build:** implement only the approved pilot scope.
-- **Gate 4 — Pilot evaluation:** compare measured outcomes with the customer's current process.
+## 2.5 Approval gates and project stages
+
+Order Desk uses the canonical approval and authorisation model defined in:
+
+`docs/10_DEVELOPMENT_PLAN.md` — Section 7: Approval gates.
+
+This document does not define a separate Gate 0–4 system.
+
+### Canonical approval gates
+
+The project uses the following gates:
+
+- **Gate A — Synthetic prototype development authorisation:** permits local development and testing with synthetic data. It does not constitute architecture approval or authorise implementation before Phase 0 approval.
+- **Gate B — Real customer data authorisation:** required before using real or anonymised customer documents, catalogues, or other customer-provided operational data.
+- **Gate C — External AI/OCR processing authorisation:** required before sending customer document content to external AI, OCR, or document-processing providers.
+- **Gate D — Functional MVP acceptance:** explicit Product Owner acceptance of the implemented functional MVP.
+- **Gate E — Customer pilot authorisation:** required before starting a controlled pilot with a specific customer.
+- **Gate F — Production deployment authorisation:** required before production deployment or routine operational use.
+
+Passing one gate does not automatically pass another. Refer to `docs/10_DEVELOPMENT_PLAN.md` for the complete definitions and prerequisites.
+
+### Project validation and delivery stages
+
+The following activities describe the work sequence. They are not approval gates:
+
+1. **Customer discovery:** investigate the problem, target segment, current workflow, and willingness to engage.
+2. **Workflow and data validation:** obtain appropriately authorised representative samples and document real operational requirements.
+3. **Technical feasibility:** evaluate extraction, matching, and review effort against manually verified examples.
+4. **Product and pilot definition:** define a narrow customer-specific workflow, requirements, export expectations, and success metrics.
+5. **Commercial validation:** evaluate buyer interest, willingness to pay, and the commercial case.
+
+These activities are tracked in `docs/11_CURSOR_TASK_PLAN.md`.
+
+Application implementation is tracked separately in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+
+### Important separation
+
+- Gate A authorises synthetic-data prototype development, but Phase 1 implementation remains blocked until the Product Owner explicitly approves the Phase 0 architecture and implementation baseline.
+- Technical prototype progress does not prove customer demand, extraction accuracy on real customer documents, commercial viability, or pilot readiness.
+- Customer-data use, external AI/OCR processing, customer pilots, and production deployment each require their applicable explicit authorisations.
+- No customer-specific export schema or pilot requirement should be treated as agreed until validated with the relevant customer.

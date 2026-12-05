@@ -235,90 +235,137 @@ The two workstreams inform each other, but neither substitutes for the other.
 
 Implementation must not assume that synthetic demonstration rules are confirmed customer requirements.
 
+
 ## 7. Approval gates
 
-### Gate A — Synthetic prototype authorisation
+The following gates are the canonical release and authorisation model for Order Desk. Other project documents must reference these definitions and must not introduce competing Gate A–F meanings.
+
+Passing one gate does not automatically pass any other gate.
+
+### Gate A — Synthetic prototype development authorisation
 
 **Status: Authorised by the Product Owner for synthetic-data development.**
 
-Permitted:
+This authorisation permits development and testing of a local technical prototype using synthetic data.
 
+Permitted:
 - application code development;
 - local development environment;
-- synthetic PDF/XLSX files;
-- synthetic customer and catalogue records;
+- synthetic PDF/XLSX documents;
+- synthetic customer, product, and catalogue records;
 - local or approved development database;
 - deterministic extraction and matching experiments;
 - demonstration CSV generation.
 
-Not permitted by this gate:
-
+Not permitted:
 - real customer documents or catalogues;
 - external AI processing of customer content;
 - customer-facing deployment;
 - production use;
-- claims of validated extraction accuracy or market demand.
+- claims that extraction accuracy, market demand, or commercial viability have been validated.
 
-### Gate B — Real sample data
+**Important:** Gate A is a scope and data-use authorisation. It does not constitute architecture approval and does not independently authorise the start of implementation. Phase 1 may begin only after Phase 0 architecture and implementation contracts have been reviewed and explicitly approved by the Product Owner.
 
-Before using real or anonymised customer samples:
+### Gate B — Real customer data authorisation
 
-- obtain appropriate permission;
-- document the purpose and scope;
-- review personal and commercially sensitive data;
-- define access, storage, and deletion controls;
-- approve any transfer to external services.
+Required before using real or anonymised customer documents, catalogues, or other customer-provided operational data.
 
-### Gate C — External AI or OCR services
+Prerequisites:
+- appropriate customer permission;
+- documented purpose and processing scope;
+- review of personal and commercially sensitive information;
+- approved access, storage, and deletion controls;
+- defined handling of backups and logs;
+- approval of any transfer to external services.
 
-Before sending document content to an external provider:
+Passing Gate B does not authorise external AI processing or a customer pilot.
 
-- identify the exact use case;
-- evaluate deterministic alternatives;
-- identify the provider and subprocessors;
-- review data retention and training policies;
-- document data location and transfer;
-- obtain required customer and Product Owner approval;
-- define schema validation and human review.
+### Gate C — External AI/OCR processing authorisation
+
+Required before sending customer document content to an external AI, OCR, or document-processing provider.
+
+Prerequisites:
+- a clearly defined use case;
+- evaluation of deterministic alternatives;
+- identified provider and subprocessors;
+- review of retention, training, and data-use policies;
+- documented data location and transfer arrangements;
+- required customer and Product Owner approvals;
+- schema validation and mandatory human review.
+
+Gate C is independent of Gate B's general data authorisation. Both must be satisfied whenever external processing involves customer data.
 
 ### Gate D — Functional MVP acceptance
 
-The Product Owner reviews:
+The Product Owner reviews and explicitly accepts the functional MVP.
 
-- end-to-end workflow;
-- critical business rules;
-- tests and failure handling;
+The review must cover:
+- the end-to-end workflow;
+- critical business rules and validation;
+- extraction and matching limitations;
 - correction and approval history;
 - export restrictions;
-- known limitations.
+- automated tests and failure handling;
+- known defects and unresolved risks.
 
-Acceptance of the MVP does not automatically authorise customer-data processing.
+MVP acceptance confirms that the defined application scope has been implemented. It does not authorise real customer-data processing, a customer pilot, or production deployment.
 
-### Gate E — Customer pilot
+### Gate E — Customer pilot authorisation
 
-Requires:
+Required before beginning a controlled pilot with a specific customer.
 
-- a defined pilot customer and workflow;
-- customer-approved requirements;
-- approved sample documents and catalogue;
-- agreed CSV format;
-- agreed success metrics;
-- approved hosting and data-processing arrangements;
-- appropriate authentication, access, retention, and operational controls;
-- explicit approval to begin the pilot.
+Prerequisites:
+- identified pilot customer and responsible contacts;
+- customer-approved workflow and requirements;
+- permission to use representative documents and catalogue data;
+- documented mandatory fields and validation rules;
+- agreed customer-specific export/import expectations;
+- manually verified ground-truth examples;
+- agreed pilot success metrics;
+- approved hosting, access, and data-processing arrangements;
+- retention, deletion, backup, and incident procedures;
+- explicit approval from the Product Owner and required customer representatives.
 
-### Gate F — Production deployment
+Gates B and, where applicable, C must also be satisfied before the pilot processes the relevant customer data.
 
-Production deployment requires a separate review of:
+### Gate F — Production deployment authorisation
 
-- hosting and infrastructure;
-- secrets and configuration;
+Required before production deployment or routine operational use.
+
+Prerequisites:
+- approved production architecture and infrastructure;
+- secure secrets and configuration management;
 - authentication and access control;
-- backups and recovery;
-- monitoring and incident handling;
-- data retention and deletion;
-- operational ownership;
-- rollback procedure.
+- backup and recovery procedures;
+- monitoring and incident response;
+- retention and deletion controls;
+- operational ownership and support process;
+- deployment and rollback procedures;
+- security and data-protection review;
+- explicit Product Owner approval.
+
+Passing Gate E does not automatically authorise production deployment.
+
+### Gate interpretation
+
+| Gate | What it authorises | What it does not authorise |
+|---|---|---|
+| A | Synthetic-data prototype development | Architecture approval, real data, pilot, production |
+| B | Approved use of real customer data | External AI processing, pilot, production |
+| C | Approved external AI/OCR data processing | Pilot or production by itself |
+| D | Acceptance of the functional MVP | Customer-data use, pilot, production |
+| E | A defined, controlled customer pilot | General production deployment |
+| F | Production deployment and operational use | Unapproved changes to scope or data processing |
+
+### Phase 0 relationship
+
+Phase 0 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is an implementation-readiness checkpoint, not another release gate.
+
+It must reconcile and define the architecture, domain model, lifecycle rules, provenance, API contracts, extraction assumptions, and demonstration export contract.
+
+The Product Owner must explicitly approve the Phase 0 baseline before Phase 1 implementation begins.
+
+Gate A remains authorised while Phase 0 is being completed. This allows planning and preparation for synthetic-data development without prematurely starting implementation.
 
 ## 8. Indicative implementation horizon
 
@@ -366,13 +413,13 @@ A phase is complete only when:
 - `README.md` — project overview and navigation.
 - `docs/02_MVP_SCOPE.md` — product scope and release boundaries.
 - `docs/03_PRIMARY_WORKFLOW.md` — primary workflow and business rules.
-- `docs/05_TECHNICAL_DIRECTION.md` — technical constraints and approved direction.
+- `docs/05_TECHNICAL_DIRECTION.md` — provisional technical direction and constraints; not an approved architecture.
 - `docs/07_OPEN_DECISIONS.md` — unresolved decisions and decision log.
 - `docs/09_AI_INSTRUCTIONS.md` — collaboration and execution rules.
 - `docs/10_DEVELOPMENT_PLAN.md` — strategic roadmap and release gates.
 - `docs/11_CURSOR_TASK_PLAN.md` — discovery and validation tasks.
 - `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — authoritative technical implementation plan.
-- `docs/13_ARCHITECTURE_DECISIONS.md` — architecture decisions and technical contracts.
+- `docs/13_ARCHITECTURE_DECISIONS.md` — proposed architecture and technical contracts, pending explicit Product Owner approval.
 
 If documents conflict, stop the affected work, identify the conflict, and resolve it before implementation continues.
 
