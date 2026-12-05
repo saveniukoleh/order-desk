@@ -2,7 +2,7 @@
 
 Order Desk is a planned web application for B2B distributors. It turns supported PDF and Excel order documents into structured order drafts that an employee can review, correct, approve, and export.
 
-The repository contains the product and technical documentation and the subphase 1.1 foundation: separate `frontend/`, `backend/`, and `storage/` directories, a `.gitignore`, and this development note. No dependency manifest is present. The frontend and backend are not initialized, and no business functionality has been written. Subphase 1.1 is waiting for Product Owner review. It is not accepted.
+The repository contains the product and technical documentation, the accepted subphase 1.1 foundation, and a Vue 3 frontend initialized in subphase 1.2. The frontend uses npm, TypeScript, and Vite. The backend is not initialized. No business functionality has been written. Subphase 1.2 is waiting for Product Owner review. It is not accepted.
 
 ## Project overview
 
@@ -161,7 +161,7 @@ A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defi
 
 Phase 0 of the application plan is the design and architecture baseline, not application implementation. The Product Owner has approved that baseline for the local synthetic MVP. Phase 0 checkboxes record accepted documentation. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention, formerly task 0.7.6, is in Phase 11. Those deferred items do not block Phase 1.
 
-Phase 1 is authorised. Subphase 1.1 is in review and is not accepted. Do not reopen Phase 0 design. Do not start subphase 1.2 until the Product Owner accepts 1.1. Do not skip ahead inside Phase 1.
+Phase 1 is authorised. The Product Owner has accepted subphase 1.1. Subphase 1.2 is in review and is not accepted. Do not reopen Phase 0 design. Do not start subphase 1.3 until the Product Owner accepts 1.2. Do not skip ahead inside Phase 1.
 
 Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
 
@@ -189,8 +189,18 @@ Subphase 1.1 created the top-level split. Nested feature and domain directories 
 ```text
 order-desk/
 ├── frontend/
-│   ├── README.md
-│   └── src/
+│   ├── src/
+│   │   ├── App.vue
+│   │   ├── main.ts
+│   │   └── vite-env.d.ts
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── tsconfig.app.json
+│   ├── tsconfig.node.json
+│   ├── vite.config.ts
+│   └── README.md
 ├── backend/
 │   └── README.md
 ├── storage/
@@ -200,36 +210,39 @@ order-desk/
 └── README.md
 ```
 
+`frontend/node_modules/` and `frontend/dist/` exist only after install and build. Git ignores them.
+
 | Path | Role |
 |---|---|
 | `frontend/` | Vue 3, TypeScript, and Vite. User interface and client-side interaction only. Calls the backend through the documented REST API. |
-| `frontend/src/` | Frontend source root. Empty until subphase 1.2. |
-| `backend/` | Python, Django, and Django REST Framework. Domain logic, persistence, document processing, validation, export, and the REST API. |
+| `frontend/src/` | Frontend source root. Entry `main.ts` and one foundation component. |
+| `backend/` | Python, Django, and Django REST Framework. Domain logic, persistence, document processing, validation, export, and the REST API. Not initialized. |
 | `storage/` | Local original-document files, outside the frontend tree. The backend will own access. Uploaded files are gitignored; `.gitkeep` stays. |
 | `docs/` | Existing product and technical documents. Preserved. |
 | `.gitignore` | Ignores secrets, local environments, dependency and build output, local databases, and uploaded files. |
 
 `frontend/README.md` and `backend/README.md` state the same boundary next to each tree.
 
-There is no package manifest, Django project, Vite configuration, database configuration, container file, or deployment configuration.
+There is no Django project, database configuration, container file, or deployment configuration. There is no frontend API proxy.
 
 ## Local development
 
-These commands are the intended local workflow. They have not been run. Dependencies are not installed. Where the package manager or entry point is still undecided, the command is marked pending instead of being invented.
-
 Run the frontend and the backend as two separate processes. This repository does not add a process manager, container, or other orchestration.
+
+The frontend package manager is npm. Versions are pinned in `frontend/package.json` and `frontend/package-lock.json`.
 
 ### Frontend
 
 Work in `frontend/`.
 
-| Step | Command | When it becomes available |
-|---|---|---|
-| Install dependencies | Pending. Task 1.2.1 selects the package manager and the dependency versions. | Subphase 1.2 |
-| Start the development server | Pending. Task 1.2.4 defines the package script that starts Vite. | Subphase 1.2 |
-| Build | Pending. Task 1.2.4 defines the package script that runs the Vite build. | Subphase 1.2 |
+| Step | Command |
+|---|---|
+| Install dependencies | `npm install` |
+| Start the development server | `npm run dev` |
+| Production build | `npm run build` |
+| Preview the production build | `npm run preview` |
 
-Until those tasks, do not guess `npm`, `pnpm`, `yarn`, or a script name.
+Task 1.2.5 ran `npm install` and `npm run build` from `frontend/`. The production build succeeded. `npm run dev` and `npm run preview` were not started. Lint, format, and type-check commands belong to subphase 1.4 and are not defined.
 
 ### Backend
 
@@ -248,44 +261,43 @@ PostgreSQL installation, the connection, and migration commands belong to subpha
 
 `storage/` is only a local directory for original files. Nothing in subphase 1.1 reads or writes documents there.
 
-### Expected workflow once later tasks fill in the commands
+### Expected workflow
 
-1. Start the backend from `backend/` with the command defined in subphase 1.3.
-2. Start the frontend from `frontend/` with the command defined in subphase 1.2.
-3. Use the frontend against the backend REST API.
+1. Start the backend from `backend/` once subphase 1.3 defines that command.
+2. From `frontend/`, run `npm run dev`.
+3. Use the frontend against the backend REST API once subphase 1.5 connects them. The current frontend does not call the API.
 4. Leave database setup to subphase 2.1.
 
 Lint, format, and type-check commands belong to subphase 1.4. They are not defined here.
 
 ## Current project status
 
-Inspected on 5 December 2026 for subphase 1.1. No install, build, server, test, or migration command was run.
+Updated on 5 December 2026 for subphase 1.2. The only frontend commands run were `npm install` and `npm run build`. No dev server, test, lint, or migration command was run.
 
 | Area | Actual state |
 |---|---|
-| Files present before 1.1 | `README.md`, thirteen documents in `docs/` (`01` through `13`), and Git metadata. That documentation set is preserved |
-| Files added in 1.1 | `frontend/README.md`, `frontend/src/.gitkeep`, `backend/README.md`, `storage/.gitkeep`, and `.gitignore` |
-| Product and architecture documents | Written and internally detailed. The architecture document remains the technical contract |
-| Local architecture and contracts | Approved by the Product Owner for the local synthetic MVP in `docs/13_ARCHITECTURE_DECISIONS.md`. This is not production-architecture approval |
+| Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Status sentences were updated for subphases 1.1 and 1.2 |
+| Subphase 1.1 | Accepted by the Product Owner |
 | Phase 0 | Design baseline accepted in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Checkboxes there record accepted documentation, not code. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention is in Phase 11. Neither blocks Phase 1 |
-| Phase 1 | Authorised and started only at subphase 1.1. Tasks 1.1.1–1.1.5 are in review. They are not accepted. Subphases 1.2–1.5 are not started |
-| Application code | Foundation directories only. No Vue application, Django project, tests, dependency manifest, or environment example |
+| Phase 1 | Authorised. Subphase 1.2 is in review and is not accepted. Subphases 1.3–1.5 are not started |
+| Frontend | Vue 3.5.47, TypeScript 5.9.3, and Vite 8.4.1, managed with npm. Production build succeeded on Node.js v26.14.0. No API client |
+| Backend | Boundary note only. No Django project |
 | Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
 | Gate A | Synthetic-data development is authorised. Real customer data, external AI or OCR, a customer pilot, and production remain unauthorised |
 | Gates B, C, D, E, and F | Not authorised or not accepted |
 
 ### What remains to be built
 
-Everything after the repository foundation: frontend and backend initialization, database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use.
+Backend initialization, database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend shell does not yet call the API.
 
 ### What is already decided
 
-The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Subphase 1.1 added directories and `.gitignore` only. No application behaviour has been written.
+The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Subphase 1.1 is accepted. Subphase 1.2 initialized the frontend shell only. No order behaviour has been written.
 
 ### Next practical task
 
-Subphase 1.1 is implemented and **in review**. The Product Owner has not accepted it. Do not start subphase 1.2 until that acceptance.
+Subphase 1.2 is implemented and **in review**. The Product Owner has not accepted it. Do not start subphase 1.3 until that acceptance.
 
-After acceptance, the next implementation task is **1.2.1** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. That task initializes the frontend and selects the package manager. It is not started.
+After acceptance, the next implementation task is **1.3.1** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. That task initializes the Python backend. It is not started.
 
 The approved stack is Vue 3, TypeScript, Vite, Python, Django, Django REST Framework, PostgreSQL, and local file storage behind a storage interface.

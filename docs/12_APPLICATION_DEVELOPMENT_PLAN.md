@@ -213,7 +213,7 @@ Two items are outside this acceptance and do not block Phase 1:
 - Task 0.2.4 is deferred to subphase 1.4.
 - Former task 0.7.6, deletion and retention, is in subphase 11.3.
 
-Phase 1 is the next authorised implementation phase. Subphase 1.1 has been implemented and is in review. It is not accepted. Accepting Phase 0 does not accept Phase 1. Do not redesign the local contracts, and do not mark a Phase 1 task accepted from this phase.
+Phase 1 is the next authorised implementation phase. The Product Owner has accepted subphase 1.1. Subphase 1.2 is in review and is not accepted. Accepting Phase 0 does not accept later Phase 1 work. Do not redesign the local contracts, and do not mark a Phase 1 task accepted from this phase.
 
 ## Subphase 0.1 — Reconcile product and technical requirements
 
@@ -452,31 +452,33 @@ These criteria record the state when Phase 0 was accepted. They are not the live
 
 **Deliverable:** Running application foundation.
 
-**Status:** In progress. Subphase 1.1 is in review and is not accepted. Subphases 1.2 through 1.5 are not started.
+**Status:** In progress. Subphase 1.1 is accepted. Subphase 1.2 is in review and is not accepted. Subphases 1.3 through 1.5 are not started.
 
 ## Subphase 1.1 — Establish repository structure
 
-**Status:** In review. The tasks below are implemented and await Product Owner acceptance. `[V]` is not acceptance.
+**Status:** Accepted by the Product Owner.
 
 Tasks:
 
-- [V] 1.1.1 — Inspect the repository and confirm the existing documentation structure.
-- [V] 1.1.2 — Define the application source directories according to the approved architecture.
-- [V] 1.1.3 — Define the frontend and backend project boundaries.
-- [V] 1.1.4 — Add only the minimal required project configuration files.
-- [V] 1.1.5 — Document the local development commands.
+- [x] 1.1.1 — Inspect the repository and confirm the existing documentation structure.
+- [x] 1.1.2 — Define the application source directories according to the approved architecture.
+- [x] 1.1.3 — Define the frontend and backend project boundaries.
+- [x] 1.1.4 — Add only the minimal required project configuration files.
+- [x] 1.1.5 — Document the local development commands.
 
 **Acceptance criteria:** The repository has a clear and documented application structure without unnecessary scaffolding.
 
 ## Subphase 1.2 — Initialize frontend
 
+**Status:** In review. The tasks below are implemented and await Product Owner acceptance. `[V]` is not acceptance.
+
 Tasks:
 
-- [ ] 1.2.1 — Initialize the approved frontend framework. Select the package manager and package versions in this task. Phase 0 approved Vue 3, TypeScript, and Vite, and did not freeze those implementation choices.
-- [ ] 1.2.2 — Configure TypeScript.
-- [ ] 1.2.3 — Configure the approved build tool.
-- [ ] 1.2.4 — Configure the package scripts.
-- [ ] 1.2.5 — Verify the initial frontend build.
+- [V] 1.2.1 — Initialize the approved frontend framework. Select the package manager and package versions in this task. Phase 0 approved Vue 3, TypeScript, and Vite, and did not freeze those implementation choices.
+- [V] 1.2.2 — Configure TypeScript.
+- [V] 1.2.3 — Configure the approved build tool.
+- [V] 1.2.4 — Configure the package scripts.
+- [V] 1.2.5 — Verify the initial frontend build.
 
 **Acceptance criteria:** The frontend installs, starts, and builds using documented commands.
 
@@ -1712,15 +1714,15 @@ All functional MVP requirements are satisfied, and additionally:
 - Phase 0: Accepted as the local synthetic MVP design and architecture baseline. Accepted tasks are documentation. No application code is accepted.
 - Deferred outside Phase 0: task 0.2.4 to subphase 1.4; former task 0.7.6 to subphase 11.3. Neither blocks Phase 1.
 - Product Owner approval: the local architecture in `docs/13_ARCHITECTURE_DECISIONS.md`, section 19, is approved for the local synthetic MVP only.
-- Phase 1: In progress. Only subphase 1.1 is implemented, and it is in review. It is not accepted. Subphases 1.2 through 1.5 are not started.
-- Next subphase: 1.1 remains in review. After Product Owner acceptance, the next subphase is 1.2.
-- Next task: Product Owner review of 1.1.1–1.1.5. After acceptance, the next task is 1.2.1.
-- Application implementation: Repository foundation only. No runnable application and no business behaviour.
+- Phase 1: In progress. Subphase 1.1 is accepted. Subphase 1.2 is implemented and in review. It is not accepted. Subphases 1.3 through 1.5 are not started.
+- Next subphase: 1.2 remains in review. After Product Owner acceptance, the next subphase is 1.3.
+- Next task: Product Owner review of 1.2.1–1.2.5. After acceptance, the next task is 1.3.1.
+- Application implementation: Frontend shell only. The production frontend build succeeded. No backend application and no business behaviour.
 - Synthetic prototype: Not completed.
 - Functional MVP: Not completed. Gate D is not accepted.
 - Real customer data, external AI or OCR, customer pilot, and production: Not authorised. Gates B, C, E, and F remain closed.
 
-Do not restart Phase 0 design. Subphase 1.1 is submitted for Product Owner review. Do not start task 1.2.1 until the Product Owner accepts subphase 1.1. Phase 1 does not skip ahead.
+Do not restart Phase 0 design. The Product Owner has accepted subphase 1.1. Subphase 1.2 is submitted for Product Owner review. Do not start task 1.3.1 until the Product Owner accepts subphase 1.2. Phase 1 does not skip ahead.
 
 From Phase 1 onward, a phase is complete only when every required subphase has been implemented, checked, and accepted by the Product Owner.
 

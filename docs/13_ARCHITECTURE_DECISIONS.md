@@ -266,27 +266,13 @@ Directories and modules should be introduced when their corresponding developmen
 
 ### 5.1 Foundation created in subphase 1.1
 
-Subphase 1.1 created the top-level split only. It did not create the nested directories in the tree above, and it did not add dependency manifests, Vite configuration, or a Django project. Those remain later Phase 1 and Phase 2 tasks. The Product Owner has not accepted subphase 1.1 yet.
+Subphase 1.1 created the top-level split only. It did not create the nested directories in the tree above. The Product Owner has since accepted subphase 1.1.
 
-Present in the repository after that subphase:
-
-```text
-order-desk/
-├── frontend/
-│   ├── README.md
-│   └── src/
-├── backend/
-│   └── README.md
-├── storage/
-│   └── .gitkeep
-├── docs/
-├── .gitignore
-└── README.md
-```
+Subphase 1.2, which is in review and is not accepted, initialized the Vue 3, TypeScript, and Vite application inside the existing `frontend/` directory. It did not create a Django project and did not create the nested directories in the tree above.
 
 `frontend/src/` is the frontend source root. `backend/` is the backend root. `storage/` is local original-document storage outside the frontend tree. `.gitignore` keeps the contents of `storage/` out of Git and keeps `.gitkeep`. Boundary notes in `frontend/README.md` and `backend/README.md` record the same separation: the frontend calls the REST API, and the backend owns business rules, persistence, and file access.
 
-The nested frontend areas and the nested backend areas in the logical target above are unchanged as the later target. They are created when the phase that needs them begins.
+The nested frontend areas and the nested backend areas in the logical target above are unchanged as the later target. They are created when the phase that needs them begins. The selected npm versions are recorded in `frontend/package.json` and `frontend/package-lock.json`, not in this architecture contract.
 
 ---
 
@@ -1076,7 +1062,7 @@ This approval means:
 - Application code has not been written, and this approval does not accept any application code.
 - Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
 
-The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Section 5.1 records the directories added in subphase 1.1. That subphase is in review. This approval does not accept it.
+The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphase 1.1. Subphase 1.2 is in review and is not accepted by this section.
 
 This approval does not mean:
 
