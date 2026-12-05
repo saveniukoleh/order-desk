@@ -112,7 +112,7 @@ Synthetic prototype rules may be defined for demonstration purposes, but must no
 
 ## 5. Technical decisions
 
-These decisions are intended to be resolved before or during Phase 0.
+These local MVP decisions were resolved in Phase 0 and are recorded below. They are not open.
 
 | ID | Decision | Direction | Status |
 |---|---|---|---|

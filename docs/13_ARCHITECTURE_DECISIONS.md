@@ -219,7 +219,7 @@ The frontend displays backend state and helps the employee resolve issues.
 
 ## 5. Repository structure
 
-The exact structure may be adjusted during Phase 0, but the initial target is:
+The exact structure may be adjusted when the phase that creates those directories begins. The initial target is:
 
 ```text
 order-desk/
@@ -1044,6 +1044,22 @@ Phase 12 and the pilot sections of the application plan cover those decisions wh
 
 ## 19. Readiness
 
-The local synthetic MVP baseline is approved for implementation. Application code has not been written. The next implementation task is subphase 1.1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`, starting with task 1.1.1.
+**Product Owner approval, local synthetic MVP only.** The Product Owner has approved this document as the architecture and contract baseline for local development with synthetic data.
+
+This approval means:
+
+- The architecture and the contracts in this document are approved.
+- Application code has not been written, and this approval does not accept any application code.
+- Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
+
+This approval does not mean:
+
+- permission to use real or anonymised customer data (Gate B);
+- permission to use external AI or OCR (Gate C);
+- acceptance of a functional MVP (Gate D);
+- permission to run a customer pilot (Gate E);
+- approval of shared deployment, production architecture, or production use (Gate F).
+
+Deletion and retention, formerly application-plan task 0.7.6, are Phase 11 work. They are not part of this baseline. The customer retention period remains open.
 
 If a later product requirement conflicts with this document, stop and correct the documents before coding around the conflict.

@@ -264,7 +264,7 @@ Not permitted:
 - production use;
 - claims that extraction accuracy, market demand, or commercial viability have been validated.
 
-**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are now approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 may begin. Gate A still does not authorise real customer data, a pilot, or production.
+**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is authorised and has not started. Gate A still does not authorise real customer data, external AI or OCR, a pilot, or production.
 
 ### Gate B — Real customer data authorisation
 
@@ -359,13 +359,13 @@ Passing Gate E does not automatically authorise production deployment.
 
 ### Phase 0 relationship
 
-Phase 0 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is an implementation-readiness checkpoint, not another release gate.
+Phase 0 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is the product and technical design baseline for the local synthetic MVP. It is not an application implementation phase, and it is not another release gate.
 
-It must reconcile and define the architecture, domain model, lifecycle rules, provenance, API contracts, extraction assumptions, and demonstration export contract.
+It records the architecture, domain model, lifecycle rules, provenance, API contracts, extraction assumptions, and demonstration export contract in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-The local Phase 0 baseline is recorded in `docs/13_ARCHITECTURE_DECISIONS.md` and is approved for the synthetic MVP. Phase 1 may begin. No application code has been accepted yet.
+The Product Owner has approved that local baseline. Phase 0 tasks whose acceptance criteria are met by that documentation are accepted even though no application code exists. Task 0.2.4 is deferred to Phase 1.4. Former task 0.7.6, deletion and retention, is in Phase 11. Neither blocks Phase 1.
 
-Gate A remains the synthetic-data authorisation. It is separate from production approval.
+Phase 1 is authorised and has not started. The next implementation task is 1.1.1. Gate A remains the synthetic-data authorisation. Gates B, C, E, and F are not approved, and Gate D is not accepted.
 
 ## 8. Indicative implementation horizon
 
@@ -400,7 +400,9 @@ The project must distinguish:
 
 A task completed by Cursor is submitted for review, not automatically accepted.
 
-A phase is complete only when:
+Phase 0 is a documentation baseline. It is complete when its required design tasks are accepted against the approved documents. It does not require application code.
+
+From Phase 1 onward, a phase is complete only when:
 
 1. all required subphases have been implemented;
 2. acceptance criteria have been checked;
@@ -437,5 +439,5 @@ If documents conflict, stop the affected work, identify the conflict, and resolv
 | Customer pilot | Not authorised |
 | Production deployment | Not authorised |
 
-**Immediate priority:** begin subphase 1.1 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` at task 1.1.1. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
+**Immediate priority:** Phase 1 is authorised and has not started. When the Product Owner assigns implementation, begin at task 1.1.1 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
 

@@ -157,9 +157,11 @@ A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defi
 | `[B]` | Blocked |
 | `[D]` | Deferred |
 
-`[x]` means accepted after review. It does not mean Cursor finished the task.
+`[x]` means accepted after review. It does not mean Cursor finished the task. On a Phase 0 task, `[x]` means the documented decision is accepted. It does not mean application code exists.
 
-The local specification baseline is approved. The next coding task is **1.1.1** in Phase 1 of the application plan. Do not reopen Phase 0 design. Do not skip ahead inside Phase 1.
+Phase 0 of the application plan is the design and architecture baseline, not application implementation. The Product Owner has approved that baseline for the local synthetic MVP. Phase 0 checkboxes record accepted documentation. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention, formerly task 0.7.6, is in Phase 11. Those deferred items do not block Phase 1.
+
+Phase 1 is authorised and has not started. The next implementation task is **1.1.1**. Do not reopen Phase 0 design. Do not start Phase 1 until the Product Owner assigns that implementation task. Do not skip ahead inside Phase 1.
 
 Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
 
@@ -187,13 +189,14 @@ Verified by inspecting the repository on 5 December 2026:
 | Area | Actual state |
 |---|---|
 | Files present | `README.md`, thirteen documents in `docs/`, and Git metadata |
-| Application code | Not present. No frontend, backend, tests, dependency manifest, environment example, or `.gitignore` |
 | Product and architecture documents | Written and internally detailed |
-| Local architecture and contracts | Approved for the synthetic MVP in `docs/13_ARCHITECTURE_DECISIONS.md` |
-| Application tasks | Checkboxes in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` are open because no code has been accepted |
+| Local architecture and contracts | Approved by the Product Owner for the local synthetic MVP in `docs/13_ARCHITECTURE_DECISIONS.md`. This is not production-architecture approval |
+| Phase 0 | Design baseline accepted in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Checkboxes there record accepted documentation, not code. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention is in Phase 11. Neither blocks Phase 1 |
+| Phase 1 | Authorised and not started. The next implementation task is 1.1.1 |
+| Application code | Not written. No frontend, backend, tests, dependency manifest, environment example, or `.gitignore` |
 | Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
-| Gate A | The documents record synthetic-data development as authorised. The local baseline is also approved. Real customer data, a pilot, and production remain unauthorised |
-| Real customer data, external AI, pilot, production | Not authorised |
+| Gate A | Synthetic-data development is authorised. Real customer data, external AI or OCR, a customer pilot, and production remain unauthorised |
+| Gates B, C, D, E, and F | Not authorised or not accepted |
 
 ### What remains to be built
 
@@ -205,7 +208,7 @@ The local stack, field dictionary, matching rules, state transitions, provenance
 
 ### Next practical task
 
-**Subphase 1.1 — Establish repository structure**, task **1.1.1**, in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+Phase 1 is authorised and has not started. The next implementation task, when the Product Owner assigns it, is **subphase 1.1 — Establish repository structure**, task **1.1.1**, in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
 
 That task inspects the repository and adds the approved frontend and backend directories with the minimum project configuration. It does not implement orders, extraction, or export.
 
