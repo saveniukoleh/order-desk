@@ -26,8 +26,6 @@
 22. The system records the successful export event and moves the `Order` to `exported`.
 23. The employee downloads the demonstration CSV and continues the existing ERP import process outside Order Desk. Order Desk does not submit or post the order directly to the ERP.
 
-**Order intake and record creation rules:**
-
 **Demonstration export rules:**
 
 - The initial MVP uses one deterministic demonstration CSV schema documented in the technical contracts.
@@ -59,16 +57,6 @@
 - Preserve the source document.
 - Show the extracted value and allow a correction.
 - Record the final corrected value and, where feasible, the original extraction.
-
-### Unsupported or unreadable document
-
-- Preserve the original file and Document record.
-- If the file format, content, or document layout is outside the supported processing scope, mark the `ProcessingAttempt` as `unsupported` and the `Document` as `unsupported`.
-- If the file should be supported but cannot be read because of corruption, an unexpected processing error, or another technical failure, mark the `ProcessingAttempt` as `failed` and the `Document` as `processing_failed`.
-- Keep the associated `Order` recoverable and do not allow approval or export while required order data remains unavailable or unresolved.
-- Explain the reason to the operator in plain language.
-- Do not fabricate extracted values or silently treat an unsupported document as successfully processed.
-- Allow manual handling or a later processing attempt when appropriate.
 
 ### Processing failure
 

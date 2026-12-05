@@ -263,7 +263,7 @@ Do not turn assumptions into requirements without recording the evidence and dec
 
 **Current implementation phase:** Phase 0 — Project baseline and technical decisions.
 
-**Current technical subphase:** 0.1 — Review repository structure and current documentation.
+**Current technical subphase:** 0.1 — Reconcile product and technical requirements
 
 **Real customer data:** Not authorised by default.
 

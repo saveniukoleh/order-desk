@@ -71,7 +71,7 @@ No numerical ROI claim should be used until measured with real customer data.
 
 1. **Human-in-the-loop:** every order is reviewed and approved by an employee.
 2. **Evidence and traceability:** show the source document and where extracted values came from where practical.
-3. **Uncertainty is visible:** never silently guess a customer, SKU, quantity, unit, or delivery date.
+3. **Uncertainty is visible:** never silently guess a customer, SKU, quantity, unit, price, or delivery date.
 4. **Existing systems remain authoritative:** Order Desk prepares structured data; it does not replace the ERP.
 5. **Narrow before broad:** one vertical, one workflow, one export path for the first pilot.
 6. **Data minimisation:** process only information needed for order intake; define retention and access controls before handling customer data.

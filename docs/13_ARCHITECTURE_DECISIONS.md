@@ -448,7 +448,7 @@ Each attempt is an independent historical record. A new attempt must not overwri
 
 The attempt status describes the outcome of that particular attempt. The associated Document status describes the document's current processing state.
 
-Structured processing errors and their relationship to ProcessingAttempt must be defined in the Phase 0 data contract.
+Only the remaining ProcessingError details must be finalized in the Phase 0 data contract: stable error codes and categories where not already specified, retry policy, and any remaining error metadata constraints.
 
 ### 6.9 ProcessingError
 

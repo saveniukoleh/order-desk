@@ -10,7 +10,7 @@ Demonstrate that a distributor can turn real incoming email/PDF/Excel orders int
 
 ### A. Document intake
 - Upload a PDF or XLSX file through a simple web interface.
-- Support a small set of representative document layouts selected from pilot samples.
+- The initial prototype must use a small set of explicitly defined synthetic document layouts. Real or anonymised customer/pilot layouts must wait until Gate B authorises the use of customer-provided data.
 - Store the original file and associate it with an intake record.
 
 ### B. Data extraction
