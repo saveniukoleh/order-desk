@@ -1,7 +1,11 @@
 # Order Desk — Product Discovery and Approval Task Plan
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Purpose:** Track customer discovery, product decisions, validation, and approval gates.
+
+This file is not the coding task plan. Application implementation order is only in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+
+Phase 0 in this file is the product-hypothesis review. It is not Phase 0 of the application plan. The application plan's specification baseline is already recorded in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
 ## 1. Relationship to the application development plan
 
@@ -185,9 +189,7 @@ This document does not introduce separate Gate definitions. The following is a c
 
 Permits local application development and testing with synthetic data within the approved prototype scope.
 
-This authorisation does not constitute architecture approval and does not independently authorise the start of Phase 1.
-
-Phase 1 implementation may begin only after Phase 0 architecture and implementation contracts have been explicitly approved by the Product Owner.
+The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 may begin. This discovery file's own Phase 0 remains a separate product-review checklist and does not block that coding start.
 
 ### Gate B — Real customer data authorisation
 
@@ -224,8 +226,8 @@ Security, infrastructure, authentication, monitoring, backup and recovery, reten
 - Gate definitions must remain consistent with `docs/10_DEVELOPMENT_PLAN.md`.
 - Passing one gate does not automatically pass another.
 - Gates B and C are separate authorisations and may both be required for a given data flow.
-- Gate A authorises synthetic-data development only; it does not approve the architecture.
-- Phase 0 approval in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is a separate implementation-readiness checkpoint.
+- Gate A authorises synthetic-data development only. The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`.
+- Application Phase 0 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` was the specification checkpoint. That specification is recorded. Discovery Phase 0 in this file is a different checklist.
 - Only the Product Owner may approve gate outcomes.
 - Any change to a gate definition must first be made in `docs/10_DEVELOPMENT_PLAN.md` and then reflected in this reference.
 
@@ -251,7 +253,7 @@ Do not turn assumptions into requirements without recording the evidence and dec
 
 ## 11. Current project snapshot
 
-**Product hypothesis:** AI-assisted B2B order intake.
+**Product hypothesis:** B2B order intake with deterministic document parsing. External AI is not part of the local MVP.
 
 **Primary geography:** Germany / DACH.
 
@@ -261,9 +263,9 @@ Do not turn assumptions into requirements without recording the evidence and dec
 
 **Application development plan:** `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
 
-**Current implementation phase:** Phase 0 — Project baseline and technical decisions.
+**Local technical baseline:** Approved in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-**Current technical subphase:** 0.1 — Reconcile product and technical requirements
+**Next application task:** 1.1.1 in the application development plan. No application code exists yet.
 
 **Real customer data:** Not authorised by default.
 

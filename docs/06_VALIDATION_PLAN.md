@@ -40,7 +40,7 @@ Do not request credentials or unrestricted ERP access for the first feasibility 
 
 ## 6.5 Feasibility experiment
 
-Before building the full application:
+Before a customer pilot or any use of real customer documents, and not as a gate on the local synthetic prototype:
 1. Select a small, representative sample of documents.
 2. Manually create ground-truth structured order data.
 3. Test extraction and normalization.

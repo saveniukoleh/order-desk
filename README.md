@@ -1,143 +1,212 @@
 # Order Desk
 
-**AI-assisted B2B order intake and processing workspace.**
+Order Desk is a planned web application for B2B distributors. It turns supported PDF and Excel order documents into structured order drafts that an employee can review, correct, approve, and export.
 
-Order Desk is an early-stage product hypothesis focused on helping small and midsize B2B distributors transform incoming customer order documents into structured, reviewable order drafts.
+The repository currently contains product and technical documentation only. Application code has not been started.
 
-The employee remains in control: extracted information is reviewed, corrected, validated, and explicitly approved before export.
+## Project overview
 
-The initial target market hypothesis is Germany / DACH.
+### What it is
 
-## Project status
+Order Desk is an order-intake workspace. An employee uploads a customer order, the system extracts what it can, and the employee checks the result before anything is exported.
 
-**Current stage:** Product definition, technical planning, and validation preparation.
+The employee stays in control. The system must not invent a customer, product, SKU, quantity, unit, price, or date. Extracted values, system suggestions, and human-confirmed values stay distinguishable. A later processing run must not silently replace a human correction.
 
-**Application status:** Documentation and development plans are defined. Application code has not yet been started.
+The distributor’s existing ERP remains the system of record. Order Desk prepares a file. It does not create or post the order in the ERP.
 
-**Architecture status:** Proposed baseline documented; awaiting explicit Product Owner approval.
+### What problem it is intended to solve
 
-**Market status:** Target vertical, customer problem, willingness to pay, and expected ROI remain unvalidated.
+The working hypothesis is that small and midsize wholesalers receive recurring orders as email attachments, then re-type them into an ERP. That work is slow, error-prone, and dependent on people who know each customer’s product names and codes.
 
-**Prototype authorization:** Synthetic-data development is authorized. Real customer data, external AI processing of customer documents, customer-facing deployment, and production use are not authorized.
+This is a hypothesis. Customer demand, time savings, and willingness to pay are not yet validated. See `docs/01_PRODUCT_BRIEF.md` and `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md`.
 
-**Initial workflow hypothesis:**
+### Who will use it
 
-PDF/XLSX upload → structured extraction → catalogue matching → employee review → validation → human approval → CSV export.
-
-## Product principles
-
-- Human approval is mandatory before export.
-- Unknown and ambiguous values must remain visible and unresolved.
-- Never invent customers, products, SKUs, quantities, units, prices, or delivery dates.
-- Extracted, suggested, and human-confirmed values must remain distinguishable.
-- Reprocessing must not silently overwrite human corrections.
-- The existing ERP remains the authoritative system.
-- Start with a narrow workflow and synthetic demonstration data.
-- Real customer documents must not be processed without explicit authorization and appropriate safeguards.
-
-## Documentation
-
-| File | Purpose |
+| Role | Role in the product |
 |---|---|
-| `docs/01_PRODUCT_BRIEF.md` | Product concept and problem hypothesis |
-| `docs/02_MVP_SCOPE.md` | MVP scope, boundaries, and release gates |
-| `docs/03_PRIMARY_WORKFLOW.md` | Main user workflow and exception handling |
-| `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` | Target customers and market hypotheses |
-| `docs/05_TECHNICAL_DIRECTION.md` | Proposed technical direction |
-| `docs/06_VALIDATION_PLAN.md` | Customer discovery and validation |
-| `docs/07_OPEN_DECISIONS.md` | Open decisions, implementation contracts, and risks |
-| `docs/08_GLOSSARY.md` | Project terminology |
-| `docs/09_AI_INSTRUCTIONS.md` | Operating rules for ChatGPT and Cursor |
-| `docs/10_DEVELOPMENT_PLAN.md` | Strategic development plan and authorization boundaries |
-| `docs/11_CURSOR_TASK_PLAN.md` | Cursor task execution plan |
-| `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` | Detailed application implementation plan and phases |
-| `docs/13_ARCHITECTURE_DECISIONS.md` | Proposed application architecture and technical decisions |
+| Daily user | Order-entry, inside-sales, customer-service, or sales-operations employee |
+| Economic buyer | Operations manager, head of order processing, or managing director |
+| Possible blocker | IT, ERP, or data-protection owner |
 
-## Proposed technical baseline
+The first market hypothesis is Germany, then the wider DACH region. The first industry vertical has not been chosen. Candidate areas are building materials, electrical and industrial supplies, and general wholesale.
 
-The current architecture proposal is documented in `docs/13_ARCHITECTURE_DECISIONS.md`.
+### What the MVP should do
 
-The proposed stack is:
+The first working application is a local prototype that uses synthetic data:
 
-- **Frontend:** Vue 3, TypeScript, Vite.
-- **Backend:** Python, Django, Django REST Framework.
-- **Database:** PostgreSQL.
-- **Architecture:** Modular monolith.
-- **API:** Versioned REST API.
-- **Initial storage:** Local filesystem behind a storage abstraction.
-- **Initial document processing:** Deterministic PDF and XLSX parsing.
-- **Initial export:** Backend-generated demonstration CSV.
+1. Upload one text-based PDF or XLSX file.
+2. Store the original file and create an order draft.
+3. Extract header fields and line items from an explicitly defined synthetic layout.
+4. Match the customer and products only when the match is unambiguous.
+5. Show missing, ambiguous, and invalid values.
+6. Let the employee correct the draft and choose the right catalogue item.
+7. Validate the order on the server.
+8. Require an explicit human approval.
+9. Export an approved order as one fixed demonstration CSV.
+10. Keep a history of processing, corrections, approval, and export.
 
-These choices remain proposals until explicitly approved by the Product Owner.
+The demonstration CSV is not a customer’s ERP import format. The customer continues the existing ERP import outside Order Desk.
 
-## Development workflow
+### What is explicitly outside the MVP
 
-The primary implementation plan is:
+- Direct integration with SAP, Microsoft Dynamics, Sage, DATEV, or any other ERP.
+- Posting or submitting an order into an ERP.
+- Automatic email inbox monitoring.
+- OCR and scanned or image-only PDFs.
+- External AI processing of documents.
+- Support for arbitrary customer layouts.
+- Multi-tenant SaaS, complex permissions, a mobile app, CRM, warehouse, inventory, procurement, analytics, or customer messaging.
+- Production deployment and any use of real customer documents.
 
-`docs/12_APPLICATION_DEVELOPMENT_PLAN.md`
+Real customer data, external AI or OCR, a customer pilot, and production use each need a separate approval. Those approvals are Gate B, Gate C, Gate E, and Gate F in `docs/10_DEVELOPMENT_PLAN.md`, Section 7.
 
-The architecture baseline must first be reconciled and approved through Phase 0.
+## Documentation map
 
-Implementation then proceeds incrementally:
+There is no file named `CURSOR_GUIDE.md` or `DEVELOPMENT_PLAN.md` at the repository root. The documents below are the current set.
 
-1. Select the next eligible subphase.
-2. Define its exact scope and acceptance criteria.
-3. Prepare one focused Cursor task.
-4. Implement only the assigned subphase.
-5. Review the resulting changes and relevant checks.
-6. Accept the work or request corrections.
-7. Commit and push accepted changes.
-8. Update development progress.
+| File | What it is for | What it contains | When to read it | Kind |
+|---|---|---|---|---|
+| `docs/01_PRODUCT_BRIEF.md` | Explain the product idea | Problem, users, value hypothesis, and positioning boundaries | First, before any scope or technical discussion | Requirements, still a hypothesis |
+| `docs/02_MVP_SCOPE.md` | Bound the first release | Included workflow, exclusions, success measures, and pointers to the approval gates | Before accepting any feature or implementation task | Requirements |
+| `docs/03_PRIMARY_WORKFLOW.md` | Describe how an order moves through the system | Happy path, exception paths, and order statuses. Transition tables are in the architecture document | Before reviewing workflow, validation, approval, or export behaviour | Requirements |
+| `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` | Record who the product might be sold to | Geography, verticals, ideal customer, interview questions, and unvalidated prices | During customer discovery, not as a source of build requirements | Hypotheses |
+| `docs/05_TECHNICAL_DIRECTION.md` | Summarise the technical approach | Stack, data, processing, API, security, and testing direction | After the workflow, when a shorter technical summary is enough | Technical summary. The architecture document wins if they differ |
+| `docs/06_VALIDATION_PLAN.md` | Plan customer learning | Interviews, sample data, a feasibility experiment, and go / no-go signals | When planning discovery or a pilot, not when writing prototype code | Process and research plan |
+| `docs/07_OPEN_DECISIONS.md` | Stop open questions from becoming silent requirements | Decision register, implementation contracts, pilot decisions, and risks | Before approving a phase, and whenever a task looks under-specified | Decision log |
+| `docs/08_GLOSSARY.md` | Keep names consistent | Distributor, customer, ShipTo, catalogue, provenance, and related terms | Whenever a term is unclear | Reference |
+| `docs/09_AI_INSTRUCTIONS.md` | Tell ChatGPT and Cursor how to work | Roles, document authority, task rules, domain rules, and acceptance workflow | Before every Cursor task and before every implementation review | Implementation instructions |
+| `docs/10_DEVELOPMENT_PLAN.md` | Set the strategic roadmap and authorisation boundaries | Prototype, functional MVP, pilot readiness, and Gates A–F | When deciding what is allowed, and when checking overall status | Strategy, gates, and status |
+| `docs/11_CURSOR_TASK_PLAN.md` | Track discovery and product approval | Customer-discovery tasks and a short restatement of the gates | When planning interviews, samples, feasibility, or a pilot | Progress tracking for discovery |
+| `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` | Control application implementation | Phases 0–14, task checklists, acceptance criteria, and engineering progress | Before choosing or accepting any implementation task | Implementation instructions and progress tracking |
+| `docs/13_ARCHITECTURE_DECISIONS.md` | Hold the approved local technical contracts | Stack, fields, lifecycles, provenance storage, API, synthetic layouts, demonstration CSV, and security limits | Before any implementation task that touches behaviour | Approved specification for the local synthetic MVP |
 
-Cursor must not independently expand scope or change approved architecture.
+## How to read the documentation
 
-A task marked complete by Cursor is submitted for review, not automatically accepted.
+Read in this order when preparing for development:
 
-See `docs/09_AI_INSTRUCTIONS.md` for the full collaboration and implementation rules.
+1. This README.
+2. `docs/01_PRODUCT_BRIEF.md`.
+3. `docs/02_MVP_SCOPE.md`.
+4. `docs/03_PRIMARY_WORKFLOW.md`.
+5. `docs/08_GLOSSARY.md`, as terms come up.
+6. `docs/10_DEVELOPMENT_PLAN.md`, especially Sections 3 and 7.
+7. `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`, Section 8, then Phase 1.
+8. `docs/13_ARCHITECTURE_DECISIONS.md`.
+9. `docs/07_OPEN_DECISIONS.md`.
+10. `docs/09_AI_INSTRUCTIONS.md`, before assigning work to Cursor.
 
-## Current development priorities
+Read `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md`, `docs/06_VALIDATION_PLAN.md`, and `docs/11_CURSOR_TASK_PLAN.md` when the work is customer discovery. Do not treat them as instructions for building the synthetic prototype.
 
-1. Finalize and approve the architecture baseline.
-2. Define the initial domain model and order/document state machines.
-3. Define field provenance, API contracts, and synthetic document fixtures.
-4. Agree on the demonstration CSV contract.
-5. Start the application foundation.
-6. Build the first usable order-management workflow.
-7. Implement deterministic document extraction and catalogue matching.
-8. Add validation, human approval, and CSV export.
-9. Evaluate technical prototype results.
-10. Prepare customer discovery and pilot requirements separately.
+`docs/05_TECHNICAL_DIRECTION.md` is a readable technical summary. It should match `docs/13_ARCHITECTURE_DECISIONS.md`. It is not a second architecture.
 
-## Scope boundaries
+### Which document wins
 
-The initial MVP is not intended to be a full ERP, CRM, WMS, procurement platform, or autonomous order-processing agent.
+- An explicit Product Owner decision overrides every document.
+- `docs/02_MVP_SCOPE.md` limits what may be built.
+- `docs/10_DEVELOPMENT_PLAN.md`, Section 7, is the only definition of Gates A–F.
+- `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` controls the implementation sequence.
+- `docs/13_ARCHITECTURE_DECISIONS.md` is the approved technical contract for the local synthetic MVP. It does not approve production architecture.
+- `docs/03_PRIMARY_WORKFLOW.md` explains the workflow. Section 7 of the architecture document is the only state-transition table.
+- `docs/07_OPEN_DECISIONS.md` lists what is still undecided. An open item is not a requirement.
+- Market and pricing statements in `docs/04_CUSTOMER_AND_MARKET_HYPOTHESES.md` are hypotheses.
 
-The following are outside the initial implementation scope unless explicitly approved:
+If two documents disagree, stop the affected work and resolve the disagreement. Do not let an implementation silently choose one side.
 
-- Direct ERP posting.
-- Automatic inbox monitoring.
-- OCR and broad document-layout coverage.
-- External AI processing of customer documents.
-- Multi-tenant SaaS infrastructure.
-- Customer-specific integrations.
-- Production deployment.
+## How to work on the project
 
-## Roles
+1. The Product Owner selects or approves the next task.
+2. Cursor reads the relevant project documentation, especially the assigned subphase, the MVP scope, the workflow, the approved architecture contracts, and the open decisions.
+3. Cursor implements one clearly scoped task and does not start the next subphase.
+4. Cursor reports the changed files, the checks it ran, the results, and any limitations.
+5. The Product Owner reviews the result. ChatGPT can review the diff against the task and the project rules.
+6. The task is accepted before anyone moves forward. A Cursor completion report is not acceptance.
 
-- **Product Owner:** Owns product direction, approves scope and architecture, and controls acceptance, commits, and releases.
-- **ChatGPT:** Product and Technical Lead, responsible for planning, architecture guidance, documentation consistency, and implementation review.
-- **Cursor:** Task-scoped implementation agent, responsible for executing explicitly authorized subphases.
+### Responsibilities
 
-## Important distinction
+| Role | Responsibility |
+|---|---|
+| Product Owner | Chooses priority, approves scope and architecture, accepts or rejects work, and authorises real customer data, pilots, and production |
+| ChatGPT | Prepares the task, checks documentation consistency, reviews the implementation, and recommends the next step |
+| Cursor | Implements only the authorised task, follows the written rules, and reports what changed and what was verified |
 
-The synthetic prototype is intended to test the workflow and technical feasibility.
+Cursor must not commit, push, deploy, or expand the task unless the Product Owner explicitly asks for that.
 
-It does not establish:
+## How to use the Development Plan
 
-- Validated customer demand.
-- Proven extraction accuracy on real documents.
-- Demonstrated commercial ROI.
-- Production readiness.
-- Authorization to process real customer data.
+There are two plans. They are not interchangeable.
 
-These require separate evidence and approval.
+| Plan | Question it answers |
+|---|---|
+| `docs/10_DEVELOPMENT_PLAN.md` | What stage is the product in, and what is authorised? |
+| `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` | What is the next implementation task, and when is it done? |
+| `docs/11_CURSOR_TASK_PLAN.md` | What still has to be learned from customers? |
+
+`docs/11_CURSOR_TASK_PLAN.md` is not the coding checklist, despite the file name. Coding tasks are only in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+
+To find the current implementation stage, read Section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The current phase is also restated near the end of `docs/11_CURSOR_TASK_PLAN.md` and in Section 11 of `docs/10_DEVELOPMENT_PLAN.md`.
+
+A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defined in Section 2.3 of the application plan:
+
+| Mark | Meaning |
+|---|---|
+| `[ ]` | Not started |
+| `[R]` | Ready |
+| `[~]` | In progress |
+| `[V]` | In review |
+| `[x]` | Accepted by the Product Owner |
+| `[B]` | Blocked |
+| `[D]` | Deferred |
+
+`[x]` means accepted after review. It does not mean Cursor finished the task.
+
+The local specification baseline is approved. The next coding task is **1.1.1** in Phase 1 of the application plan. Do not reopen Phase 0 design. Do not skip ahead inside Phase 1.
+
+Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
+
+## How to use the Cursor Guide
+
+The Cursor operating rules are `docs/09_AI_INSTRUCTIONS.md`. Cursor must follow that file on every implementation task.
+
+In practice, Cursor should:
+
+- implement one subphase from `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`;
+- inspect the repository before editing;
+- treat `docs/02_MVP_SCOPE.md`, `docs/03_PRIMARY_WORKFLOW.md`, and the approved architecture as the behaviour to build;
+- use `docs/07_OPEN_DECISIONS.md` when a rule is missing;
+- stop and report a conflict instead of inventing a business rule;
+- keep human approval, provenance, and backend enforcement intact;
+- use synthetic data only;
+- report files, checks, results, limitations, and whether the acceptance criteria are met.
+
+Cursor implements the next accepted coding subphase. The local behaviour is already specified. Cursor asks the Product Owner only when a decision is still open and actually blocks that subphase.
+
+## Current project status
+
+Verified by inspecting the repository on 5 December 2026:
+
+| Area | Actual state |
+|---|---|
+| Files present | `README.md`, thirteen documents in `docs/`, and Git metadata |
+| Application code | Not present. No frontend, backend, tests, dependency manifest, environment example, or `.gitignore` |
+| Product and architecture documents | Written and internally detailed |
+| Local architecture and contracts | Approved for the synthetic MVP in `docs/13_ARCHITECTURE_DECISIONS.md` |
+| Application tasks | Checkboxes in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` are open because no code has been accepted |
+| Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
+| Gate A | The documents record synthetic-data development as authorised. The local baseline is also approved. Real customer data, a pilot, and production remain unauthorised |
+| Real customer data, external AI, pilot, production | Not authorised |
+
+### What remains to be built
+
+The entire application: project setup, database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use.
+
+### What is already decided
+
+The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. No application code has been written.
+
+### Next practical task
+
+**Subphase 1.1 — Establish repository structure**, task **1.1.1**, in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+
+That task inspects the repository and adds the approved frontend and backend directories with the minimum project configuration. It does not implement orders, extraction, or export.
+
+The approved stack is Vue 3, TypeScript, Vite, Python, Django, Django REST Framework, PostgreSQL, and local file storage behind a storage interface.

@@ -2,7 +2,7 @@
 
 **Version:** 2.0  
 **Date:** 5 December 2026  
-**Status:** Proposed — aligned with Architecture Decisions v1.0
+**Status:** Aligned with the approved local MVP baseline in Architecture Decisions v2.0
 
 ---
 
@@ -29,7 +29,7 @@ The detailed architecture and implementation contracts are maintained in:
 
 `docs/13_ARCHITECTURE_DECISIONS.md`
 
-This document provides the technical direction. It must not introduce decisions that contradict the approved architecture baseline.
+This document is a summary. The approved local contracts are in `docs/13_ARCHITECTURE_DECISIONS.md`. This summary must not contradict that document. Production infrastructure is not part of the local baseline.
 
 ---
 
@@ -98,7 +98,7 @@ The frontend must not independently decide whether an order is valid, approved, 
 
 ## 4. Technology stack
 
-The proposed stack is:
+The approved local stack is:
 
 | Component | Technology |
 |---|---|
@@ -199,7 +199,7 @@ For every important order-header field and order-line field, the application mus
 
 A `suggested` value is not a `human_confirmed` value.
 
-The exact database representation is defined in `docs/13_ARCHITECTURE_DECISIONS.md` and must be finalized before Phase 1 implementation.
+The database representation is `FieldValue`, `FieldValueHistory`, and `ExtractionCandidate`, defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 6.10.
 
 Reprocessing must never silently overwrite human-confirmed values. New extraction results must remain available for comparison.
 
@@ -322,9 +322,7 @@ Matching must be deterministic in the initial implementation.
 
 ### 8.1 Customer matching
 
-The system should resolve a customer only when a supported identifier produces an unambiguous match.
-
-An ambiguous customer match must remain unresolved.
+The system resolves a customer only by one exact `customer_number` match. Name, address, and fuzzy similarity do not match a customer. An unknown customer stays unresolved. Review cannot create a customer. Catalogue rows come from synthetic seed data. The full rules are in `docs/13_ARCHITECTURE_DECISIONS.md`, section 6.12.
 
 ### 8.2 Product matching
 
@@ -360,7 +358,7 @@ The system must distinguish:
 - `exported`
 - `processing_failed`
 
-The final state machine and allowed transitions are maintained in `docs/13_ARCHITECTURE_DECISIONS.md`.
+The approved state machine is section 7 of `docs/13_ARCHITECTURE_DECISIONS.md`.
 
 Validation must identify specific blocking issues.
 
@@ -557,18 +555,18 @@ If this document and the architecture decision record disagree, implementation m
 
 | Area | Status |
 |---|---|
-| Frontend direction | Proposed |
-| Backend direction | Proposed |
-| Database | Proposed |
-| File storage | Proposed |
-| Domain model | Requires final contract approval |
-| State machine | Requires final contract approval |
-| API contracts | Requires final contract approval |
-| Document layouts | Synthetic layouts to be defined |
-| CSV format | Demonstration contract to be defined |
-| Authentication | Required before shared/hosted use |
+| Frontend direction | Approved for the local MVP: Vue 3, TypeScript, Vite |
+| Backend direction | Approved for the local MVP: Django and Django REST Framework |
+| Database | Approved for the local MVP: PostgreSQL |
+| File storage | Approved for the local MVP: local filesystem behind a storage abstraction |
+| Domain model | Defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 6.11 |
+| State machine | Defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 7 |
+| API contracts | Defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 8 |
+| Document layouts | Defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 10 |
+| CSV format | Defined in `docs/13_ARCHITECTURE_DECISIONS.md`, section 11 |
+| Authentication | No login for the local prototype. Required before shared or hosted use |
 | Production deployment | Not selected |
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 
-**Current status:** Technical direction aligned with Architecture Decisions v1.0. Final approval remains with the Product Owner.
+**Current status:** Technical direction matches the local MVP baseline approved in Architecture Decisions v2.0. Production architecture remains undecided. Application code has not been started.

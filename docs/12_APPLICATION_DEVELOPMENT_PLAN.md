@@ -200,7 +200,7 @@ Real customer data and external AI processing require separate approval gates.
 
 **Deliverable:** Approved architecture and implementation contracts.
 
-**Important:** No application implementation begins until Phase 0 is approved. Documentation changes and technical investigation are allowed.
+**Specification status:** The local contracts for this phase are recorded in `docs/13_ARCHITECTURE_DECISIONS.md` and are approved for the synthetic MVP. Do not redesign them. The checkboxes below are not marked accepted, because no application code has been reviewed. The next coding task is 1.1.1.
 
 ## Subphase 0.1 — Reconcile product and technical requirements
 
@@ -208,7 +208,7 @@ Real customer data and external AI processing require separate approval gates.
 
 Tasks:
 
-- [ ] 0.1.1 — Review the current MVP scope and identify every functional requirement.
+- [ ] 0.1.1 — The local MVP requirements are reconciled in `docs/13_ARCHITECTURE_DECISIONS.md`. Do not repeat this design task. The next coding task is 1.1.1.
 - [ ] 0.1.2 — Map each MVP requirement to a planned implementation phase.
 - [ ] 0.1.3 — Identify requirements that depend on customer-specific evidence.
 - [ ] 0.1.4 — Separate prototype behaviour from functional MVP and pilot requirements.
@@ -244,7 +244,7 @@ Tasks:
 
 Tasks:
 
-- [ ] 0.3.1 — Compare FastAPI and Django against the project's requirements.
+- [ ] 0.3.1 — Use Django and Django REST Framework as the approved backend. Do not compare FastAPI.
 - [ ] 0.3.2 — Decide whether the application uses a REST API.
 - [ ] 0.3.3 — Define the backend module and responsibility boundaries.
 - [ ] 0.3.4 — Decide how API schemas and validation are represented.
@@ -310,7 +310,7 @@ Tasks:
 - [ ] 0.6.4 — Define the conditions required for approval.
 - [ ] 0.6.5 — Define the conditions required for export.
 - [ ] 0.6.6 — Define how failed and retried processing affects the order.
-- [ ] 0.6.7 — Define whether an exported order can be re-exported and how this is recorded.
+- [ ] 0.6.7 — Follow the export rule in `docs/13_ARCHITECTURE_DECISIONS.md`, section 7.1 and section 11. The first export stores one file. A repeat request returns that file and does not create a second export record.
 - [ ] 0.6.8 — Record the state machine and transition rules.
 
 **Acceptance criteria:**
@@ -407,7 +407,7 @@ Tasks:
 
 **Goal:** Create a reproducible development environment and runnable frontend/backend applications.
 
-**Dependencies:** Phase 0 approved.
+**Dependencies:** Local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
 **Deliverable:** Running application foundation.
 
@@ -561,7 +561,7 @@ Tasks:
 
 **Goal:** Build the first usable application workflow using real backend data.
 
-**Dependencies:** Phase 2.
+**Dependencies:** Phase 2. Until document upload exists, the order list and review screens use the orders created by `seed_synthetic_data` in `docs/13_ARCHITECTURE_DECISIONS.md`, section 6.13. Do not add a second order-creation API for that data.
 
 **Deliverable:** Working order list and order details connected to persistent storage.
 
@@ -705,7 +705,7 @@ Tasks:
 - [ ] 4.5.1 — Define the frontend representation of blocking errors and warnings.
 - [ ] 4.5.2 — Display missing required values.
 - [ ] 4.5.3 — Display unresolved customer or product matches.
-- [ ] 4.5.4 — Distinguish warnings from approval-blocking errors.
+- [ ] 4.5.4 — Show blocking validation issues. The local MVP has no separate non-blocking warning category. Show provenance and extraction candidates as themselves, not as warnings.
 - [ ] 4.5.5 — Ensure warning state refreshes after corrections.
 
 **Acceptance criteria:** Unresolved values are visible and cannot be mistaken for confirmed data.
@@ -774,7 +774,7 @@ Tasks:
 Tasks:
 
 - [ ] 5.5.1 — Implement the PDF preview component using the approved retrieval endpoint.
-- [ ] 5.5.2 — Implement the XLSX inspection approach selected for the prototype.
+- [ ] 5.5.2 — Show the XLSX `Order` sheet as a read-only cell table, as specified in `docs/13_ARCHITECTURE_DECISIONS.md`, section 8.6.
 - [ ] 5.5.3 — Display a clear unsupported-preview state when necessary.
 - [ ] 5.5.4 — Connect the preview to the document associated with the current order.
 - [ ] 5.5.5 — Verify that the original document can be inspected alongside extracted order fields.
@@ -1054,7 +1054,7 @@ Tasks:
 
 Tasks:
 
-- [ ] 9.1.1 — Define the initial demonstration CSV column mapping.
+- [ ] 9.1.1 — Implement the demonstration CSV column mapping from `docs/13_ARCHITECTURE_DECISIONS.md`, section 11. Do not define a second schema.
 - [ ] 9.1.2 — Define column ordering and header names.
 - [ ] 9.1.3 — Define encoding and delimiter.
 - [ ] 9.1.4 — Define decimal and date formatting.
@@ -1658,13 +1658,17 @@ All functional MVP requirements are satisfied, and additionally:
 
 **Current implementation status:**
 
-- Approved phases: None
-- Current phase: Phase 0 — Architecture and implementation baseline
-- Current subphase: 0.1 — Reconcile product and technical requirements
+- Local specification baseline: recorded and approved in `docs/13_ARCHITECTURE_DECISIONS.md`
+- Approved application phases: none. No code has been accepted
+- Next phase: Phase 1 — Repository and application foundation
+- Next subphase: 1.1 — Establish repository structure
+- Next task: 1.1.1
 - Application implementation: Not started
 - Synthetic prototype: Not completed
 - Functional MVP: Not completed
 - Customer pilot: Not authorised
+
+Do not restart Phase 0 design. Implement the contracts that are already written. Phase 0 checkboxes stay open until the Product Owner accepts reviewed work; they are not the signal to keep designing.
 
 A phase is complete only when every required subphase has been reviewed and accepted.
 

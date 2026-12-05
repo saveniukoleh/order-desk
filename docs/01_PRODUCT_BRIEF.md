@@ -8,6 +8,8 @@
 
 Order Desk converts incoming B2B customer order documents into structured, reviewable order drafts, reducing manual re-entry while keeping the employee in control.
 
+The local MVP that can be built now uses deterministic parsing of two synthetic layouts. It does not use external AI or OCR. Its behaviour is specified in `docs/02_MVP_SCOPE.md` and `docs/13_ARCHITECTURE_DECISIONS.md`.
+
 ## 1.3 Problem hypothesis
 
 Small and midsize wholesalers and distributors may receive customer orders through a mix of:

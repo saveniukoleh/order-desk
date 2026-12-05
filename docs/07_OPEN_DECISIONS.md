@@ -32,11 +32,11 @@ Decisions are classified according to when they must be resolved.
 
 These decisions affect the application foundation, data model, or core business rules.
 
-They must be resolved during Phase 0 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`.
+The local synthetic MVP items in this category are resolved in `docs/13_ARCHITECTURE_DECISIONS.md`. Do not treat them as open.
 
-Examples:
+Resolved examples:
 
-- Frontend and backend stack.
+- Frontend and backend stack, including Django rather than FastAPI.
 - Database.
 - Initial domain model.
 - Order lifecycle.
@@ -114,25 +114,23 @@ Synthetic prototype rules may be defined for demonstration purposes, but must no
 
 These decisions are intended to be resolved before or during Phase 0.
 
-| ID | Decision | Proposed direction | Status |
+| ID | Decision | Direction | Status |
 |---|---|---|---|
-| T-01 | Frontend framework | Vue 3 + TypeScript + Vite | Proposed |
-| T-02 | Backend framework | Python + Django + Django REST Framework | Proposed |
-| T-03 | Database | PostgreSQL | Proposed |
-| T-04 | Architecture style | Modular monolith with separate frontend and backend | Proposed |
-| T-05 | API style | Versioned REST API | Proposed |
-| T-06 | Initial file storage | Local filesystem behind a storage abstraction | Proposed |
-| T-07 | Initial document formats | Text-based PDF and XLSX | Proposed |
-| T-08 | Initial extraction strategy | Deterministic parsing and normalization | Proposed |
-| T-09 | Initial processing execution | Synchronous processing for small supported documents | Proposed |
-| T-10 | Field provenance | Categories `extracted`, `suggested`, and `human_confirmed` only. Source references, normalization, processing attempts, actors, and timestamps are metadata, not provenance categories | Proposed |
-| T-11 | Authentication | Required before shared or hosted use | Proposed |
-| T-12 | Initial export | Backend-generated demonstration CSV | Proposed |
-| T-13 | Automated testing | Backend, frontend, and integration tests | Proposed |
+| T-01 | Frontend framework | Vue 3 + TypeScript + Vite | Resolved for the local MVP. `docs/13_ARCHITECTURE_DECISIONS.md`, section 3 |
+| T-02 | Backend framework | Python + Django + Django REST Framework | Resolved for the local MVP. FastAPI is not an open choice |
+| T-03 | Database | PostgreSQL | Resolved for the local MVP |
+| T-04 | Architecture style | Modular monolith with separate frontend and backend | Resolved for the local MVP |
+| T-05 | API style | Versioned REST API | Resolved for the local MVP. Section 8 of the architecture document |
+| T-06 | Initial file storage | Local filesystem behind a storage abstraction | Resolved for the local MVP |
+| T-07 | Initial document formats | Text-based PDF and XLSX | Resolved for the local MVP |
+| T-08 | Initial extraction strategy | Deterministic parsing of the two synthetic layouts | Resolved for the local MVP. Section 10 |
+| T-09 | Initial processing execution | Synchronous processing, 30-second limit | Resolved for the local MVP |
+| T-10 | Field provenance | `extracted`, `suggested`, and `human_confirmed`, stored as `FieldValue`, `FieldValueHistory`, and `ExtractionCandidate` | Resolved for the local MVP. Section 6.10 |
+| T-11 | Authentication | No login on localhost. Required before shared or hosted use | Resolved for the local MVP. Shared-use design remains Phase 12 |
+| T-12 | Initial export | One demonstration CSV, idempotent after the first success | Resolved for the local MVP. Section 11 |
+| T-13 | Automated testing | Backend, frontend, and integration tests | Resolved as the testing approach. Tests are written with the code |
 
-The detailed rationale and architecture are maintained in `docs/13_ARCHITECTURE_DECISIONS.md`.
-
-A technical decision becomes approved only when the Product Owner explicitly accepts it and the architecture document is updated accordingly.
+Production architecture is not decided by this table.
 
 ---
 
@@ -140,22 +138,22 @@ A technical decision becomes approved only when the Product Owner explicitly acc
 
 These questions are not necessarily long-term product unknowns. They are concrete technical contracts required to implement the synthetic prototype.
 
-| ID | Contract | Required output | Target phase |
+| ID | Contract | Result | Status |
 |---|---|---|---|
-| I-01 | Initial domain model | Entity fields, relationships, constraints | Phase 0 |
-| I-02 | Order state machine | States, allowed transitions, rejection rules | Phase 0 |
-| I-03 | Document state machine | Processing states, retries, failure behavior | Phase 0 |
-| I-04 | Field provenance | Storage representation and correction preservation | Phase 0 |
-| I-05 | API contracts | Initial request and response schemas | Phase 0 |
-| I-06 | Synthetic PDF layout | Reproducible input fixture and expected extraction | Phase 0 |
-| I-07 | Synthetic XLSX layout | Reproducible workbook and expected extraction | Phase 0 |
-| I-08 | Field dictionary | Names, types, normalization, required-field policy | Phase 0 |
-| I-09 | Demonstration CSV | Column order, delimiter, encoding, formatting | Phase 0 |
-| I-10 | File limits | Allowed extensions, maximum size, failure behavior | Phase 1 / Phase 5 |
-| I-11 | Processing limits | Timeout and retry behavior | Phase 6 |
-| I-12 | Authentication scope | Minimum user and permission model | Phase 0 / Phase 12 |
+| I-01 | Initial domain model | Sections 6 and 6.11 of `docs/13_ARCHITECTURE_DECISIONS.md` | Resolved for the local MVP |
+| I-02 | Order state machine | Section 7.1 | Resolved for the local MVP |
+| I-03 | Document and attempt state machines | Sections 7.2 and 7.3 | Resolved for the local MVP |
+| I-04 | Field provenance | Section 6.10 | Resolved for the local MVP |
+| I-05 | API contracts | Section 8 | Resolved for the local MVP |
+| I-06 | Synthetic PDF layout | Section 10.1 and 10.2 | Resolved for the local MVP |
+| I-07 | Synthetic XLSX layout | Section 10.3 and 10.4 | Resolved for the local MVP |
+| I-08 | Field dictionary | Section 6.11 | Resolved for the local MVP |
+| I-09 | Demonstration CSV | Section 11 | Resolved for the local MVP |
+| I-10 | File limits | `.pdf` and `.xlsx`, 10 MiB, rejected before an order is stored | Resolved for the local MVP |
+| I-11 | Processing limits | Synchronous, 30 seconds, then `processing_failed` | Resolved for the local MVP |
+| I-12 | Authentication scope | No login for the local prototype. Phase 12 still chooses the shared-use mechanism | Resolved for the local MVP. Shared use remains open |
 
-No implementation subphase should invent missing contract details.
+Implementation follows these contracts. It does not reopen them.
 
 ---
 
@@ -305,13 +303,13 @@ Reprocessing may overwrite manual corrections or make it impossible to explain w
 | Target vertical | Open |
 | Economic buyer | Open |
 | Customer workflow | Requires discovery |
-| Technical stack | Proposed, pending approval |
-| Domain model | Requires Phase 0 contract |
-| Order lifecycle | Requires Phase 0 contract |
-| Field provenance | Requires Phase 0 contract |
-| API contracts | Requires Phase 0 contract |
-| Synthetic document layouts | To be defined |
-| Demonstration CSV | To be defined |
+| Technical stack | Approved for the local synthetic MVP |
+| Domain model | Resolved in the architecture document |
+| Order lifecycle | Resolved in the architecture document |
+| Field provenance | Resolved in the architecture document |
+| API contracts | Resolved in the architecture document |
+| Synthetic document layouts | Resolved in the architecture document |
+| Demonstration CSV | Resolved in the architecture document |
 | Customer-specific ERP format | Open |
 | Hosting and retention | Open for pilot |
 | Real customer data | Not authorised |
@@ -324,15 +322,10 @@ Reprocessing may overwrite manual corrections or make it impossible to explain w
 
 The immediate priorities are:
 
-1. Approve or revise the proposed technology stack.
-2. Finalize the initial domain model.
-3. Define order and document state machines.
-4. Define field provenance and correction preservation.
-5. Define API contracts.
-6. Create synthetic PDF and XLSX fixtures.
-7. Define the demonstration CSV contract.
-8. Keep customer-specific questions open until discovery provides evidence.
+1. Implement the local MVP from the approved contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
+2. Keep customer-specific questions open until discovery provides evidence.
+3. Decide shared-use authentication, hosting, retention, and any customer ERP file only when that later phase starts.
 
-**Development rule:** Only decisions required for the current implementation phase must block progress. Product and pilot unknowns remain visible without unnecessarily blocking the synthetic prototype.
+**Development rule:** The local contracts are closed. Product and pilot unknowns remain visible and do not block the synthetic prototype.
 
-**Current status:** Active decision register. Technical decisions remain subject to explicit Product Owner approval.
+**Current status:** Local MVP technical decisions are resolved. Customer, pilot, and production decisions stay open.

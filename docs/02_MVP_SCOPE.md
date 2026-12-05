@@ -1,6 +1,6 @@
 # 2. Proposed MVP Scope
 
-**Status:** Proposed scope for validation; not yet approved for implementation.
+**Status:** Approved as the local synthetic-data MVP. Customer-specific pilot scope remains unvalidated.
 
 ## 2.1 MVP objective
 
@@ -24,13 +24,14 @@ Extract, where present:
 - customer SKU and/or supplier SKU;
 - quantity;
 - unit of measure;
-- unit price only if the pilot workflow requires it.
+- unit price when the synthetic document contains one. It is optional for approval and blocks approval when it is present but invalid. The field dictionary is in `docs/13_ARCHITECTURE_DECISIONS.md`, section 6.11.
 
 ### C. Catalogue matching
-- Match extracted line items against a small imported product catalogue.
-- Use deterministic identifiers and rules first.
-- Present uncertain or ambiguous matches for human resolution.
-- Do not invent a match when confidence is insufficient.
+- Match a customer only by an exact `customer_number`. Do not create customers from review or during processing.
+- Match a product by an exact internal SKU or an exact customer-specific mapping.
+- Do not match by description or fuzzy similarity.
+- Present unresolved matches for human selection from existing catalogue records.
+- Catalogue records come from synthetic seed data. The field and matching rules are in `docs/13_ARCHITECTURE_DECISIONS.md`, sections 6.11 and 6.12.
 
 ### D. Review and correction
 - Show extracted order fields and line items.
@@ -54,8 +55,8 @@ The ERP remains the system of record. The customer continues the existing ERP im
 
 ### F. Basic operational controls
 
-- Basic authentication for pilot users, subject to the applicable pilot authorisation and security requirements.
-- Use the proposed order lifecycle defined in `docs/03_PRIMARY_WORKFLOW.md`:
+- The local single-user prototype has no login and must stay on localhost. Authentication is required before any shared, hosted, or real-customer use.
+- Use the order lifecycle in `docs/03_PRIMARY_WORKFLOW.md` and the transition tables in `docs/13_ARCHITECTURE_DECISIONS.md`, section 7:
   - `draft`
   - `processing`
   - `needs_review`
@@ -110,7 +111,7 @@ This document does not define a separate Gate 0–4 system.
 
 The project uses the following gates:
 
-- **Gate A — Synthetic prototype development authorisation:** permits local development and testing with synthetic data. It does not constitute architecture approval or authorise implementation before Phase 0 approval.
+- **Gate A — Synthetic prototype development authorisation:** permits local development and testing with synthetic data. The local architecture baseline is separately approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Gate A still does not authorise real customer data, a pilot, or production.
 - **Gate B — Real customer data authorisation:** required before using real or anonymised customer documents, catalogues, or other customer-provided operational data.
 - **Gate C — External AI/OCR processing authorisation:** required before sending customer document content to external AI, OCR, or document-processing providers.
 - **Gate D — Functional MVP acceptance:** explicit Product Owner acceptance of the implemented functional MVP.
@@ -135,7 +136,7 @@ Application implementation is tracked separately in `docs/12_APPLICATION_DEVELOP
 
 ### Important separation
 
-- Gate A authorises synthetic-data prototype development, but Phase 1 implementation remains blocked until the Product Owner explicitly approves the Phase 0 architecture and implementation baseline.
+- Gate A authorises synthetic-data development. The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`, so application Phase 1 may begin. Gate A still does not authorise real customer data, a pilot, or production.
 - Technical prototype progress does not prove customer demand, extraction accuracy on real customer documents, commercial viability, or pilot readiness.
 - Customer-data use, external AI/OCR processing, customer pilots, and production deployment each require their applicable explicit authorisations.
 - No customer-specific export schema or pilot requirement should be treated as agreed until validated with the relevant customer.

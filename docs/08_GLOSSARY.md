@@ -13,7 +13,7 @@
 ## Order and document processing
 
 - **Order intake:** receiving an incoming customer purchase order and turning its information into a structured order draft.
-- **Order:** the structured business record representing a customer's purchase request.
+- **Order:** the structured business record representing a customer's purchase request. Its `order_number` is assigned by Order Desk. The customer's own reference is `customer_reference`.
 - **Order header:** order-level information such as customer, customer order number, order date, and ShipTo destination.
 - **Line item:** an individual product row in an order, containing information such as product identifier, description, quantity, unit, and possibly price.
 - **Document:** an uploaded source file associated with an order, such as a PDF or XLSX purchase order.
@@ -27,7 +27,7 @@
 
 - **Extracted value:** a value obtained directly from the source document by a processing component.
 - **Suggested value:** a proposed value, such as a catalogue match, that has not yet been confirmed by a human.
-- **Human-confirmed value:** a value explicitly reviewed or entered and confirmed by an employee.
+- **Human-confirmed value:** a value explicitly entered, selected, or corrected by an employee. An exact system match is `suggested` until that happens. Reprocessing must not overwrite a human-confirmed value.
 - **Ground truth:** manually verified correct data used as a reference when evaluating extraction and matching accuracy.
 - **Unresolved value:** a missing, ambiguous, or invalid value that requires human attention. The system must not silently guess or fabricate it.
 
@@ -49,3 +49,5 @@
 - Keep extracted, suggested, and human-confirmed values distinguishable throughout processing.
 - Do not treat human review as equivalent to explicit approval.
 - Do not describe the demonstration CSV as a validated customer-specific ERP integration.
+- Do not describe customer discovery tasks as application coding tasks.
+- The local prototype does not create customers from the review screen. Unknown customers stay unresolved.

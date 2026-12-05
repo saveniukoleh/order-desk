@@ -61,9 +61,10 @@ ChatGPT must not claim that code has been implemented, tested, committed, or dep
 
 Cursor is responsible for:
 
+- Reading the MVP scope, primary workflow, and the relevant sections of `docs/13_ARCHITECTURE_DECISIONS.md` before editing.
 - Implementing the specific task provided.
 - Inspecting relevant existing files before modifying them.
-- Following approved architecture and contracts.
+- Following the approved local architecture and contracts.
 - Making the smallest sufficient changes.
 - Running only the checks required by the task.
 - Reporting changed files, checks, and unresolved issues.
@@ -102,7 +103,7 @@ The following documents define the project:
 5. Open decisions must remain unresolved until sufficient evidence or approval exists.
 6. If two documents contradict each other, do not silently choose one. Report the contradiction and request clarification or propose a documentation correction.
 
-The architecture document is not automatically approved simply because it exists.
+`docs/13_ARCHITECTURE_DECISIONS.md` is the approved local technical contract. `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is the coding sequence. `docs/11_CURSOR_TASK_PLAN.md` is customer discovery, not the coding sequence. `docs/10_DEVELOPMENT_PLAN.md` is the strategic roadmap and the only definition of Gates A–F.
 
 ---
 
@@ -188,9 +189,9 @@ Cursor must not mark a task complete if required checks failed or acceptance cri
 
 ## 6. Architecture constraints
 
-Until explicitly revised and approved, implementation must follow the proposed architecture documented in `docs/13_ARCHITECTURE_DECISIONS.md`.
+Implementation of the local synthetic MVP must follow `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-The proposed baseline is:
+The approved local baseline is:
 
 - Frontend: Vue 3, TypeScript, Vite.
 - Backend: Python, Django, Django REST Framework.
@@ -203,7 +204,7 @@ The proposed baseline is:
 - Initial processing: Synchronous processing for small supported files.
 - Initial export: Backend-generated demonstration CSV.
 
-These remain proposed until the Product Owner explicitly approves the architecture baseline.
+This baseline is approved for the local synthetic MVP. It is not a production-architecture decision. Django is required. Do not compare or introduce FastAPI.
 
 No AI tool may independently substitute another framework, database, storage system, or architecture style.
 
@@ -290,11 +291,11 @@ Real customer data, hosted environments, and external AI processing require expl
 If a task depends on an unresolved decision:
 
 1. Identify the missing decision.
-2. Check `docs/07_OPEN_DECISIONS.md`.
-3. Determine whether it blocks the current subphase.
-4. If it blocks implementation, stop and report the issue.
-5. If it does not block implementation, use only an explicitly documented prototype assumption.
-6. Do not convert that assumption into a permanent product requirement.
+2. Check `docs/13_ARCHITECTURE_DECISIONS.md` before treating a local MVP rule as missing. Field names, lifecycles, provenance storage, API shapes, fixtures, and the demonstration CSV are defined there.
+3. Check `docs/07_OPEN_DECISIONS.md` for items that are still open.
+4. If a genuine product decision blocks the current subphase and is not answered by those documents, stop and ask the Product Owner.
+5. If it does not block the local MVP, continue within the approved contract.
+6. Do not invent a business rule and do not convert a pilot question into a local requirement.
 
 When proposing an assumption, label it clearly and explain its limitations.
 

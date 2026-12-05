@@ -7,13 +7,13 @@
 3. The backend accepts the upload through a single order-intake operation.
 4. The operation creates a new `Order` with status `draft` and a linked `Document` record containing the original file metadata and storage reference.
 5. The original file is stored in the configured file storage.
-6. The backend starts document processing and creates a new `ProcessingAttempt` with status `running`.
-7. The `Document` status changes to `processing`, and the processing attempt is associated with that document.
-8. The system extracts order header fields and line items from the document.
-9. The system identifies or suggests the customer and matches order lines against the distributor's product catalogue where possible.
-10. The processing attempt is completed with an outcome of `succeeded`, `failed`, or `unsupported`.
-11. The `Document` status is updated to reflect the processing outcome.
-12. If processing succeeds, the `Order` moves to `needs_review` or `ready_for_approval`, depending on extraction completeness and validation results.
+6. In the same request the backend starts synchronous document processing and creates a `ProcessingAttempt` with status `running`. The order moves from `draft` to `processing` inside that request.
+7. The `Document` status changes to `processing`.
+8. The system extracts order header fields and line items when the file matches a supported synthetic layout.
+9. The system resolves the customer only by an exact `customer_number`, and matches lines by exact SKU or exact customer-specific mapping.
+10. The processing attempt finishes as `succeeded`, `failed`, or `unsupported`.
+11. The `Document` status is updated to the matching outcome.
+12. The intake response returns the finished order status: `needs_review`, `ready_for_approval`, or `processing_failed`. It does not return `draft`. The backend assigns `order_number`. The customer's own reference stays in `customer_reference`.
 13. The system validates extracted and matched data, identifying missing, ambiguous, or invalid values.
 14. The employee reviews the extracted order and its line items.
 15. The employee corrects values, confirms or changes product matches, and resolves outstanding issues.
@@ -40,9 +40,11 @@
 ## 3.2 Exception paths
 
 ### Unknown customer
-- Do not assign a guessed customer.
-- Mark the order as `needs_review`.
-- Ask the operator to select or create a mapping, subject to pilot rules.
+- Resolve a customer only by an exact `customer_number` match against synthetic catalogue data.
+- Do not infer a customer from a name, address, or fuzzy similarity.
+- If there is no unique match, leave the customer unresolved and keep the order in `needs_review`.
+- The employee may select an existing customer. The employee cannot create a customer from review.
+- Do not create a customer, product, or ship-to while processing a document.
 
 ### Ambiguous product
 - Show candidate catalogue matches, if available.
@@ -74,17 +76,17 @@
 - Set the Document status to `unsupported`.
 - Explain which format, content, or layout limitation prevented processing.
 - Do not fabricate extracted values.
-- Allow manual handling or a later processing attempt when support becomes available.
+- Recovery is a later processing attempt after the layout is supported. Field edits cannot turn an unsupported document into an approvable order.
 
-## 3.3 Proposed order lifecycle
+## 3.3 Order lifecycle
 
-The following order lifecycle is the canonical proposed model for the application. It must remain consistent across the product scope, architecture, API, and implementation documentation.
+The authoritative state tables for orders, documents, and processing attempts are in `docs/13_ARCHITECTURE_DECISIONS.md`, section 7. The rules below are the business summary. Field names, validation, API responses, fixtures, and the demonstration CSV are also defined there.
 
 ### Order statuses
 
 | Status | Meaning |
 |---|---|
-| `draft` | An order record exists but document processing has not started. |
+| `draft` | The intake transaction has created the order and has not yet finished processing. A completed intake response does not leave the order in this status. |
 | `processing` | The system is processing the associated document and extracting order data. |
 | `needs_review` | Processing has completed, but the order contains missing, ambiguous, or unconfirmed information requiring operator attention. |
 | `ready_for_approval` | Required fields and validation checks are satisfied. The order is ready for explicit human approval. |
@@ -92,20 +94,7 @@ The following order lifecycle is the canonical proposed model for the applicatio
 | `exported` | A CSV export has been successfully generated and recorded for the approved order. |
 | `processing_failed` | Document processing failed and the order requires a retry or other recovery action. |
 
-### Proposed transitions
-
-| Current status | Allowed next status | Condition |
-|---|---|---|
-| `draft` | `processing` | Processing is explicitly started. |
-| `processing` | `needs_review` | Processing completes and operator review is required. |
-| `processing` | `ready_for_approval` | Processing completes and all required fields pass validation. |
-| `processing` | `processing_failed` | Processing fails. |
-| `processing_failed` | `processing` | An authorised retry is started. |
-| `needs_review` | `needs_review` | The order remains under review while corrections are made. |
-| `needs_review` | `ready_for_approval` | All required issues are resolved and validation passes. |
-| `ready_for_approval` | `needs_review` | A new validation or review issue is identified before approval. |
-| `ready_for_approval` | `approved` | An authorised operator explicitly approves the order. |
-| `approved` | `exported` | A valid export is successfully generated and recorded. |
+Permitted transitions, including reopen, unsupported documents, and idempotent export, are specified only in `docs/13_ARCHITECTURE_DECISIONS.md`, section 7. Do not infer a transition that is absent from that table.
 
 ### Lifecycle invariants
 
@@ -122,11 +111,19 @@ The following order lifecycle is the canonical proposed model for the applicatio
 
 Approval is an explicit human action, not an automatic consequence of successful extraction or validation.
 
-Only users with the required permission may approve an order. Detailed roles and permissions remain subject to the relevant implementation and pilot decisions.
+In the local single-user prototype the employee can approve without a login. Shared or hosted use requires a separate authentication decision. Approval is still an explicit action.
 
-### Implementation status
+### Resolved lifecycle rules
 
-This lifecycle is proposed and must be reconciled with `docs/13_ARCHITECTURE_DECISIONS.md` and the Phase 0 contracts in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` before implementation.
+- An unsupported document stores the file, creates no extracted lines, sets order status `needs_review`, and sets a blocking issue that field edits cannot clear. The order cannot be approved until a later attempt actually parses a supported layout.
+- A technical failure sets the order to `processing_failed`, keeps the file, saves no partial extracted fields, and stays visible. Retry creates a new `ProcessingAttempt`.
+- Field edits are rejected while the order is `processing`, `processing_failed`, `approved`, or `exported`.
+- An approved order is locked. `POST /api/v1/orders/{id}/reopen/` moves it to `needs_review`, clears the approval record, and requires approval again.
+- The first successful export moves `approved` to `exported` and stores one CSV. A repeat request returns that same export and does not create a second file.
+- An exported order cannot be edited or reopened in the local MVP.
+- Reprocessing never overwrites a `human_confirmed` value.
+
+These rules are approved for the local synthetic MVP. Section 7 of the architecture document is the only transition table.
 
 ## 3.4 Human control requirements
 

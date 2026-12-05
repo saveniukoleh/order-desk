@@ -25,7 +25,7 @@ The detailed implementation sequence, subphases, task checklists, and acceptance
 
 ## 2. Product objective
 
-Order Desk is an AI-assisted B2B order-intake workspace for distributors and wholesalers.
+Order Desk is a B2B order-intake workspace for distributors and wholesalers. The local MVP uses deterministic parsing. External AI and OCR are not part of that MVP.
 
 The product hypothesis is that employees spend significant time transferring order information from incoming PDF and Excel documents into existing business systems.
 
@@ -264,7 +264,7 @@ Not permitted:
 - production use;
 - claims that extraction accuracy, market demand, or commercial viability have been validated.
 
-**Important:** Gate A is a scope and data-use authorisation. It does not constitute architecture approval and does not independently authorise the start of implementation. Phase 1 may begin only after Phase 0 architecture and implementation contracts have been reviewed and explicitly approved by the Product Owner.
+**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are now approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 may begin. Gate A still does not authorise real customer data, a pilot, or production.
 
 ### Gate B — Real customer data authorisation
 
@@ -363,9 +363,9 @@ Phase 0 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is an implementation-readin
 
 It must reconcile and define the architecture, domain model, lifecycle rules, provenance, API contracts, extraction assumptions, and demonstration export contract.
 
-The Product Owner must explicitly approve the Phase 0 baseline before Phase 1 implementation begins.
+The local Phase 0 baseline is recorded in `docs/13_ARCHITECTURE_DECISIONS.md` and is approved for the synthetic MVP. Phase 1 may begin. No application code has been accepted yet.
 
-Gate A remains authorised while Phase 0 is being completed. This allows planning and preparation for synthetic-data development without prematurely starting implementation.
+Gate A remains the synthetic-data authorisation. It is separate from production approval.
 
 ## 8. Indicative implementation horizon
 
@@ -419,7 +419,7 @@ A phase is complete only when:
 - `docs/10_DEVELOPMENT_PLAN.md` — strategic roadmap and release gates.
 - `docs/11_CURSOR_TASK_PLAN.md` — discovery and validation tasks.
 - `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` — authoritative technical implementation plan.
-- `docs/13_ARCHITECTURE_DECISIONS.md` — proposed architecture and technical contracts, pending explicit Product Owner approval.
+- `docs/13_ARCHITECTURE_DECISIONS.md` — approved local technical baseline and implementation contracts. Production architecture is not included.
 
 If documents conflict, stop the affected work, identify the conflict, and resolve it before implementation continues.
 
@@ -430,12 +430,12 @@ If documents conflict, stop the affected work, identify the conflict, and resolv
 | Product hypothesis | Documented; market validation ongoing |
 | Initial vertical | Not selected |
 | Synthetic prototype | Authorised |
-| Technical architecture | Requires explicit baseline approval |
+| Technical architecture | Approved for the local synthetic MVP. Production architecture is not selected |
 | Application code | Not started |
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 | Customer pilot | Not authorised |
 | Production deployment | Not authorised |
 
-**Immediate priority:** finalise the architecture baseline and the detailed implementation plan in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`, then begin the first approved implementation subphase.
+**Immediate priority:** begin subphase 1.1 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` at task 1.1.1. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
