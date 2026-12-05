@@ -125,7 +125,7 @@ These decisions are intended to be resolved before or during Phase 0.
 | T-07 | Initial document formats | Text-based PDF and XLSX | Proposed |
 | T-08 | Initial extraction strategy | Deterministic parsing and normalization | Proposed |
 | T-09 | Initial processing execution | Synchronous processing for small supported documents | Proposed |
-| T-10 | Field provenance | Explicit source, extracted, suggested, and human-confirmed values | Proposed |
+| T-10 | Field provenance | Categories `extracted`, `suggested`, and `human_confirmed` only. Source references, normalization, processing attempts, actors, and timestamps are metadata, not provenance categories | Proposed |
 | T-11 | Authentication | Required before shared or hosted use | Proposed |
 | T-12 | Initial export | Backend-generated demonstration CSV | Proposed |
 | T-13 | Automated testing | Backend, frontend, and integration tests | Proposed |

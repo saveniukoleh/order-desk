@@ -229,11 +229,17 @@ An order must not be exported unless it has passed validation and received expli
 
 ### 7.2 Field provenance
 
-The system must distinguish:
+The system must distinguish these provenance categories:
 
-- Extracted values.
-- Suggested or normalized values.
-- Human-confirmed values.
+- `extracted`
+- `suggested`
+- `human_confirmed`
+
+A `suggested` value is not `human_confirmed`.
+
+Normalization or transformation of an extracted value is processing metadata. It is not a provenance category, and it does not by itself make a value `suggested`.
+
+Source document references, source locations, processing-attempt references, actors, and timestamps are metadata, not provenance categories.
 
 The source of a value must remain traceable.
 

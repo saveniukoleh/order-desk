@@ -326,7 +326,7 @@ Tasks:
 
 Tasks:
 
-- [ ] 0.7.1 — Define the distinction between source, extracted, suggested, and confirmed values.
+- [ ] 0.7.1 — Define the provenance categories `extracted`, `suggested`, and `human_confirmed`. Source document references, source locations, normalization or transformation details, processing-attempt references, actors, and timestamps are metadata, not additional provenance categories. A `suggested` value is not `human_confirmed`. Reprocessing must preserve `human_confirmed` values and retain new extraction results for comparison.
 - [ ] 0.7.2 — Define how source document references are associated with extracted fields.
 - [ ] 0.7.3 — Define the minimum correction-history event structure.
 - [ ] 0.7.4 — Define approval-history fields, including actor identity when authentication is enabled.
@@ -349,7 +349,7 @@ Tasks:
 - [ ] 0.8.1 — Define the initial API resource structure.
 - [ ] 0.8.2 — Define order-list and order-detail response contracts.
 - [ ] 0.8.3 — Define order-update request contracts.
-- [ ] 0.8.4 — Define document-upload and document-retrieval contracts.
+- [ ] 0.8.4 — Define the `POST /api/v1/orders/intake/` and document-retrieval contracts. Do not define a second upload path or a general order-creation endpoint.
 - [ ] 0.8.5 — Define validation-error response structure.
 - [ ] 0.8.6 — Define processing-error response structure.
 - [ ] 0.8.7 — Define pagination, filtering, and sorting conventions for the order list.
@@ -524,11 +524,11 @@ Tasks:
 
 - [ ] 2.4.1 — Implement the Document record.
 - [ ] 2.4.2 — Implement the document-processing status representation.
-- [ ] 2.4.3 — Implement the ProcessingError record.
-- [ ] 2.4.4 — Associate processing attempts with the relevant document.
+- [ ] 2.4.3 — Implement the ProcessingError record, associated with a ProcessingAttempt. An attempt may have zero or more ProcessingError records. Do not associate processing errors only with the Document.
+- [ ] 2.4.4 — Implement the ProcessingAttempt entity and associate each attempt with its Document. Use exactly the statuses `running`, `succeeded`, `failed`, and `unsupported`. Create a new ProcessingAttempt for every processing retry, and preserve previous attempts and their outcomes.
 - [ ] 2.4.5 — Ensure error records do not store raw document contents.
 
-**Acceptance criteria:** Uploaded documents and their processing outcomes can be represented independently of the order UI.
+**Acceptance criteria:** Uploaded documents, their ProcessingAttempt history, and associated ProcessingError records can be represented independently of the order UI.
 
 ## Subphase 2.5 — Implement provenance and audit entities
 
@@ -736,14 +736,14 @@ Tasks:
 
 Tasks:
 
-- [ ] 5.2.1 — Implement the document-upload endpoint.
+- [ ] 5.2.1 — Implement `POST /api/v1/orders/intake/` as the only document-upload and order-intake operation.
 - [ ] 5.2.2 — Validate supported file extensions and actual content types.
 - [ ] 5.2.3 — Enforce an explicit maximum file size.
 - [ ] 5.2.4 — Create the document record.
-- [ ] 5.2.5 — Associate the document with a new or existing order according to the approved workflow.
+- [ ] 5.2.5 — In that same intake operation, create a new `Order` and its linked `Document`. Do not attach an uploaded document to an existing order. Do not add another intake path or a general order-creation endpoint.
 - [ ] 5.2.6 — Add upload API tests.
 
-**Acceptance criteria:** Only supported files within configured limits can be accepted.
+**Acceptance criteria:** Only supported files within configured limits can be accepted. A successful call creates a new `Order` and its linked `Document` through `POST /api/v1/orders/intake/`.
 
 ## Subphase 5.3 — Implement secure document retrieval
 
@@ -763,11 +763,11 @@ Tasks:
 
 - [ ] 5.4.1 — Build the document upload control.
 - [ ] 5.4.2 — Display supported formats and file-size limits.
-- [ ] 5.4.3 — Connect the upload interface to the backend.
+- [ ] 5.4.3 — Connect the upload screen to `POST /api/v1/orders/intake/`.
 - [ ] 5.4.4 — Display upload progress or processing feedback where supported.
 - [ ] 5.4.5 — Display upload errors clearly.
 
-**Acceptance criteria:** An employee can upload a supported synthetic PDF or XLSX document through the interface.
+**Acceptance criteria:** An employee can upload a supported synthetic PDF or XLSX document through the interface. The upload screen calls `POST /api/v1/orders/intake/`.
 
 ## Subphase 5.5 — Build original document preview
 
@@ -798,7 +798,7 @@ Tasks:
 - [ ] 6.1.1 — Define a common extraction result contract.
 - [ ] 6.1.2 — Define extraction metadata and source references.
 - [ ] 6.1.3 — Define extraction failure categories.
-- [ ] 6.1.4 — Define the processing-attempt lifecycle.
+- [ ] 6.1.4 — Integrate extraction with the ProcessingAttempt lifecycle implemented in Phase 2. Verify that each run creates a new attempt, uses the statuses `running`, `succeeded`, `failed`, and `unsupported`, and preserves previous attempts and their ProcessingError records. Do not redefine that lifecycle.
 - [ ] 6.1.5 — Add tests for extraction contract validation.
 
 **Acceptance criteria:** PDF and XLSX parsers return a consistent structured representation.
@@ -856,16 +856,20 @@ Tasks:
 
 ## Subphase 6.6 — Implement processing orchestration
 
+Phase 6 implements the processing execution behind `POST /api/v1/orders/intake/`. It must not add a separate endpoint or entry point for the first processing run. Phase 5 does not implement the processing engine.
+
+The intake operation creates the new `Order` and linked `Document` and starts the first `ProcessingAttempt` according to the agreed processing execution model. A retry creates a new `ProcessingAttempt` through `POST /api/v1/documents/{id}/process/` and preserves previous attempts.
+
 Tasks:
 
-- [ ] 6.6.1 — Implement the initial synchronous processing service.
-- [ ] 6.6.2 — Connect uploaded documents to the correct parser.
-- [ ] 6.6.3 — Persist extraction results.
-- [ ] 6.6.4 — Update document and order processing statuses.
+- [ ] 6.6.1 — Implement the initial synchronous processing service used by `POST /api/v1/orders/intake/` for the first ProcessingAttempt. Do not add a separate endpoint for that first run.
+- [ ] 6.6.2 — Connect documents received through that intake operation to the correct parser.
+- [ ] 6.6.3 — Persist extracted field values in the relevant order data with provenance `extracted`, `suggested`, or `human_confirmed`, and retain the producing ProcessingAttempt as provenance metadata. The attempt records the run, its status, and its ProcessingError records; it does not store order field values.
+- [ ] 6.6.4 — Update document and order processing statuses from that attempt.
 - [ ] 6.6.5 — Record processing failures without exposing document contents in logs.
-- [ ] 6.6.6 — Add tests for successful and failed processing.
+- [ ] 6.6.6 — Add tests for successful and failed processing. Verify that a retry uses `POST /api/v1/documents/{id}/process/`, creates a new ProcessingAttempt, and preserves previous attempts.
 
-**Acceptance criteria:** A supported uploaded document can be processed into a persistent order draft, and failures remain visible.
+**Acceptance criteria:** A supported upload through `POST /api/v1/orders/intake/` creates the new `Order` and linked `Document` and starts the first `ProcessingAttempt`. Phase 6 supplies the processing execution for that flow. Failures remain visible. A retry creates a new attempt through `POST /api/v1/documents/{id}/process/` and preserves previous attempts.
 
 ## Subphase 6.7 — Connect extraction to the review interface
 
@@ -919,7 +923,7 @@ Tasks:
 
 Tasks:
 
-- [ ] 7.3.1 — Implement exact supplier SKU matching.
+- [ ] 7.3.1 — Implement exact internal product SKU matching.
 - [ ] 7.3.2 — Implement exact customer SKU mapping.
 - [ ] 7.3.3 — Define precedence when identifiers conflict.
 - [ ] 7.3.4 — Return matching evidence.
@@ -931,13 +935,13 @@ Tasks:
 
 Tasks:
 
-- [ ] 7.4.1 — Define the initial deterministic description-matching rules.
-- [ ] 7.4.2 — Return candidate products where appropriate.
-- [ ] 7.4.3 — Avoid automatic assignment when multiple candidates are ambiguous.
-- [ ] 7.4.4 — Return an explicit unresolved result when no reliable match exists.
+- [ ] 7.4.1 — Apply the accepted matching hierarchy: exact internal product SKU, then exact customer-specific product mapping, otherwise an unresolved result for human review. Do not implement description-based, fuzzy, or AI-based product matching. A product description alone must not establish product identity or produce an automatically confirmed match. When exact identifiers conflict, candidate products are shown for human review only. No candidate is automatically selected or confirmed, and the conflict remains unresolved until an operator makes an explicit selection.
+- [ ] 7.4.2 — Return candidate products only when exact identifiers conflict.
+- [ ] 7.4.3 — Do not automatically assign a product when multiple exact-identifier candidates are ambiguous.
+- [ ] 7.4.4 — Return an explicit unresolved result when no exact internal product SKU or customer-specific product mapping matches.
 - [ ] 7.4.5 — Add tests for ambiguous and unmatched products.
 
-**Acceptance criteria:** Uncertain matches remain unresolved instead of being silently assigned.
+**Acceptance criteria:** Uncertain matches remain unresolved instead of being silently assigned. Description, fuzzy, and AI matching are not used. Conflicting exact-identifier candidates are for human review only: none is automatically selected or confirmed, and the conflict stays unresolved until an operator makes an explicit selection.
 
 ## Subphase 7.5 — Build product resolution interface
 
@@ -1487,12 +1491,17 @@ Extracted values are not equivalent to human-confirmed values.
 
 A reprocessing attempt must not silently overwrite human corrections.
 
-The system must preserve the distinction between:
+The provenance categories are exactly:
 
-- source value;
-- extracted value;
-- suggested value;
-- human-confirmed value.
+- `extracted`
+- `suggested`
+- `human_confirmed`
+
+Source document references, source locations, normalization or transformation details, processing-attempt references, actors, and timestamps are metadata, not additional provenance categories.
+
+A `suggested` value is not `human_confirmed`.
+
+Reprocessing must preserve `human_confirmed` values and retain new extraction results for comparison.
 
 ## 4.3 Approval is mandatory
 
