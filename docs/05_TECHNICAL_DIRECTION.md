@@ -569,4 +569,4 @@ If this document and the architecture decision record disagree, implementation m
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 
-**Current status:** Technical direction matches the local MVP baseline approved in Architecture Decisions v2.0. Production architecture remains undecided. Subphases 1.1, 1.2, and 1.3 are accepted. Subphase 1.4 configured quality checks and is in review. It is not accepted.
+**Current status:** Technical direction matches the local MVP baseline approved in Architecture Decisions v2.0. Production architecture remains undecided. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started.

@@ -189,7 +189,7 @@ This document does not introduce separate Gate definitions. The following is a c
 
 Permits local application development and testing with synthetic data within the approved prototype scope.
 
-The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is authorised and is not complete. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 is in review and is not accepted. This discovery file's own Phase 0 remains a separate product-review checklist and does not block application work.
+The local architecture baseline is approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Application Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started. This discovery file's own Phase 0 remains a separate product-review checklist and does not block application work.
 
 ### Gate B — Real customer data authorisation
 
@@ -265,7 +265,7 @@ Do not turn assumptions into requirements without recording the evidence and dec
 
 **Local technical baseline:** Approved in `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-**Next application task:** Product Owner review of subphase 1.5 in the application development plan. That subphase is not accepted. Phase 1 is not complete. The frontend calls `GET /api/v1/health/` through the Vite development proxy. The backend application exposes only that endpoint.
+**Next application task:** 2.1.1 in the application development plan, the first task of subphase 2.1 — Configure PostgreSQL database. Phase 1 is complete. Phase 2 is not started. The frontend calls `GET /api/v1/health/` through the Vite development proxy. The backend application exposes only that endpoint.
 
 **Real customer data:** Not authorised by default.
 

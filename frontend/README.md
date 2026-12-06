@@ -81,7 +81,7 @@ Business rules and authoritative state transitions stay in `backend/`.
 
 Subphase 1.4 added ESLint, Prettier, and `vue-tsc`. Configuration is `eslint.config.js`, `.prettierrc.json`, and `.prettierignore`. ESLint ignores `dist/` and `node_modules/`. The root component stays named `App`, so `vue/multi-word-component-names` is turned off for `src/App.vue` only.
 
-Subphase 1.5 is implemented and in review. It is not accepted. It added `VITE_API_BASE_URL`, the development proxy, `src/api/`, and the connection states above. It did not add Axios, Pinia, Vue Router, or a frontend test framework.
+Subphase 1.5 is accepted. It added `VITE_API_BASE_URL`, the development proxy, `src/api/`, and the connection states above. It did not add Axios, Pinia, Vue Router, or a frontend test framework. Phase 1 is complete.
 
 Not created yet:
 

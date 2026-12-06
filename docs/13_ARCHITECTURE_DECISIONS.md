@@ -274,7 +274,7 @@ Subphase 1.3 is accepted. It initialized Django and Django REST Framework inside
 
 Subphase 1.4 is accepted. It added frontend lint, format, and type-check tooling, Ruff, pytest, and `backend/tests/test_health.py`. It did not create the domain apps or `services/` in the tree above.
 
-Subphase 1.5 is implemented and in review. It is not accepted. It added `frontend/src/api/`, the `VITE_API_BASE_URL` default `/api/v1`, and a Vite development proxy from `/api` to `http://127.0.0.1:8000`. The frontend calls `GET /api/v1/health/` only. It did not create the nested feature directories in the tree above, and it did not add CORS or bind Django to a public interface.
+Subphase 1.5 is accepted. It added `frontend/src/api/`, the `VITE_API_BASE_URL` default `/api/v1`, and a Vite development proxy from `/api` to `http://127.0.0.1:8000`. The frontend calls `GET /api/v1/health/` only. It did not create the nested feature directories in the tree above, and it did not add CORS or bind Django to a public interface. Phase 1 is complete. Phase 2 is not started.
 
 `frontend/src/` is the frontend source root. `backend/` is the backend root. `storage/` is local original-document storage outside the frontend tree. `.gitignore` keeps the contents of `storage/` out of Git and keeps `.gitkeep`. Boundary notes in `frontend/README.md` and `backend/README.md` record the same separation: the frontend calls the REST API, and the backend owns business rules, persistence, and file access.
 
@@ -1068,7 +1068,7 @@ This approval means:
 - Application code has not been written, and this approval does not accept any application code.
 - Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
 
-The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphases 1.1, 1.2, 1.3, and 1.4. Subphase 1.5 is in review and is not accepted by this section. Phase 1 is not complete.
+The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 is not started.
 
 This approval does not mean:
 

@@ -2,7 +2,7 @@
 
 Order Desk is a planned web application for B2B distributors. It turns supported PDF and Excel order documents into structured order drafts that an employee can review, correct, approve, and export.
 
-The repository contains the product and technical documentation, the accepted subphase 1.1 foundation, a Vue 3 frontend from the accepted subphase 1.2, and a Django backend from the accepted subphase 1.3. Subphase 1.4 added frontend and backend quality checks and is accepted. Subphase 1.5 connects the frontend to `GET /api/v1/health/` through a Vite development proxy. The frontend uses npm, TypeScript, and Vite. The backend uses venv, pip, Django, and Django REST Framework. No order functionality has been written. Subphase 1.5 is waiting for Product Owner review. It is not accepted. Phase 1 is not complete.
+The repository contains the product and technical documentation and the completed Application Development Phase 1. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. The frontend uses npm, TypeScript, and Vite. The backend uses venv, pip, Django, and Django REST Framework. The frontend reaches `GET /api/v1/health/` through the Vite development proxy. No order functionality has been written. Phase 2 is not started.
 
 ## Project overview
 
@@ -161,7 +161,7 @@ A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defi
 
 Phase 0 of the application plan is the design and architecture baseline, not application implementation. The Product Owner has approved that baseline for the local synthetic MVP. Phase 0 checkboxes record accepted documentation. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention, formerly task 0.7.6, is in Phase 11. Those deferred items do not block Phase 1.
 
-Phase 1 is authorised and is not complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, and 1.4. Subphase 1.5 is in review and is not accepted. Do not reopen Phase 0 design. Do not start Phase 2 until the Product Owner accepts 1.5.
+Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Do not reopen Phase 0 design. Phase 2 is not started. The next task is 2.1.1.
 
 Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
 
@@ -319,10 +319,10 @@ Updated on 6 December 2026 for subphase 1.5. Frontend checks for this subphase w
 
 | Area | Actual state |
 |---|---|
-| Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Status sentences were updated through subphase 1.5 |
+| Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Live status now records Phase 1 as complete |
 | Subphase 1.1 | Accepted by the Product Owner |
 | Phase 0 | Design baseline accepted in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Checkboxes there record accepted documentation, not code. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention is in Phase 11. Neither blocks Phase 1 |
-| Phase 1 | Authorised and not complete. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 is in review and is not accepted |
+| Phase 1 | Complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started |
 | Frontend | Vue 3.5.47, TypeScript 5.9.3, and Vite 8.4.1, managed with npm. ESLint, Prettier, and vue-tsc are configured. The API base URL defaults to `/api/v1`. The development server proxies `/api` to `http://127.0.0.1:8000`. Lint, format check, type check, and the production build succeeded |
 | Backend | Python 3.11.0, Django 5.2.20, and Django REST Framework 3.18.3, managed with venv and pip. Ruff and pytest are configured. Lint, format check, and the health test passed |
 | Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
@@ -331,16 +331,16 @@ Updated on 6 December 2026 for subphase 1.5. Frontend checks for this subphase w
 
 ### What remains to be built
 
-Database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend calls only the health endpoint. The backend exposes only that endpoint. Subphase 1.5 is in review.
+Database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend calls only the health endpoint. The backend exposes only that endpoint. Phase 2 is not started.
 
 ### What is already decided
 
-The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 connects the frontend to the health endpoint. No order behaviour has been written.
+The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. No order behaviour has been written.
 
 ### Next practical task
 
-Subphase 1.5 is implemented and **in review**. The Product Owner has not accepted it. Phase 1 is not complete. Do not start Phase 2 until that acceptance.
+Phase 1 is complete. Phase 2 is not started.
 
-After acceptance, the next implementation task is **2.1.1** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. That task configures the database connection. It is not started.
+The next implementation subphase is **2.1 — Configure PostgreSQL database** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The next task is **2.1.1**. It configures the database connection. It is not started.
 
 The approved stack is Vue 3, TypeScript, Vite, Python, Django, Django REST Framework, PostgreSQL, and local file storage behind a storage interface.
