@@ -5,6 +5,7 @@ default until subphase 2.1. The health endpoint does not query the database.
 Starting the development server still opens this SQLite file, because Django
 checks migrations before it listens.
 """
+
 import os
 from pathlib import Path
 

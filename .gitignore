@@ -12,10 +12,13 @@ __pycache__/
 venv/
 
 # Frontend dependencies and build output.
-# The package manager is not selected until task 1.2.1.
 node_modules/
 dist/
 .vite/
+
+# Quality-tool caches.
+.pytest_cache/
+.ruff_cache/
 
 # Local databases, if a later task creates one.
 *.sqlite3

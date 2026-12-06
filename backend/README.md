@@ -21,6 +21,16 @@ Selected direct versions, also pinned in `requirements.txt`:
 
 These versions were selected for the local interpreter, Python 3.11.0. Django 5.2.20 requires Python >= 3.10. Django REST Framework 3.18.3 requires Django >= 5.2. `pip` also installed the Django dependencies `asgiref` 3.13.0, `sqlparse` 0.6.1, and `tzdata` 2026.6. Those transitive packages are not pinned.
 
+Development-only tools are pinned in `requirements-dev.txt`, which includes `requirements.txt`:
+
+| Package | Version | Role |
+|---|---|---|
+| `ruff` | 0.17.6 | Lint and format |
+| `pytest` | 9.2.0 | Test runner |
+| `pytest-django` | 4.14.0 | Django integration for pytest |
+
+`pytest` 9.2.0 and `pytest-django` 4.14.0 require Python >= 3.10. `pytest-django` 4.14.0 requires `pytest` >= 7. Ruff 0.17.6 supports Python 3.11. `pytest` also installed `colorama` 0.4.6, `iniconfig` 2.3.1, `packaging` 26.4, `pluggy` 1.7.0, and `pygments` 2.21.0. Those transitive packages are not pinned.
+
 ## Responsibility
 
 The backend owns domain logic, persistence, document processing, validation, and export. It implements the REST API.
@@ -51,22 +61,25 @@ backend/
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
+├── tests/
+│   └── test_health.py
 ├── manage.py
+├── pyproject.toml
+├── requirements-dev.txt
 ├── requirements.txt
 └── README.md
 ```
 
-Each package also has an empty `__init__.py`.
+Each package also has an empty `__init__.py`. `pyproject.toml` configures Ruff and pytest. It is not a second package manager. `tests/test_health.py` checks `GET /api/v1/health/` only. It does not use the database.
 
 Not created yet:
 
-- formatting, lint, and the test runner (subphase 1.4);
 - PostgreSQL installation, connection, and migrations (subphase 2.1);
 - domain apps such as customers, catalogue, orders, documents, processing, audit, and exports (the phases that implement those modules).
 
 The logical target for those later directories is section 5 of `docs/13_ARCHITECTURE_DECISIONS.md`.
 
-`.venv/` is the local virtual environment. `.gitignore` excludes it. `db.sqlite3`, if Django creates it, is also ignored.
+`.venv/` is the local virtual environment. `.gitignore` excludes it, along with `.pytest_cache/`, `.ruff_cache/`, and `db.sqlite3` if Django creates that file.
 
 ## Environment variables
 
@@ -101,8 +114,15 @@ Run these from `backend/` on Windows. `python` is the Python 3.11.0 interpreter 
 | Step | Command |
 |---|---|
 | Create the virtual environment | `python -m venv .venv` |
-| Install pinned dependencies | `.venv\Scripts\python -m pip install -r requirements.txt` |
+| Install runtime dependencies | `.venv\Scripts\python -m pip install -r requirements.txt` |
+| Install development dependencies | `.venv\Scripts\python -m pip install -r requirements-dev.txt` |
+| Lint | `.venv\Scripts\python -m ruff check .` |
+| Check formatting | `.venv\Scripts\python -m ruff format --check .` |
+| Format | `.venv\Scripts\python -m ruff format .` |
+| Test | `.venv\Scripts\python -m pytest` |
 | Django system check | `.venv\Scripts\python manage.py check` |
 | Start the development server | `.venv\Scripts\python manage.py runserver 127.0.0.1:8000` |
 
-Task 1.3.5 ran the install, `manage.py check`, and a controlled `runserver` on `127.0.0.1:8000`. The system check reported no issues. `GET http://127.0.0.1:8000/api/v1/health/` returned HTTP 200, `Content-Type: application/json`, and the body `{"status": "ok"}`. The server was then stopped. Lint, format, and test commands are not defined; they belong to subphase 1.4. Database commands belong to subphase 2.1.
+Task 1.3.5 ran the runtime install, `manage.py check`, and a controlled `runserver` on `127.0.0.1:8000`. The system check reported no issues. `GET http://127.0.0.1:8000/api/v1/health/` returned HTTP 200, `Content-Type: application/json`, and the body `{"status": "ok"}`. The server was then stopped.
+
+Task 1.4 installed `requirements-dev.txt`, then ran `ruff check`, `ruff format --check`, and `pytest` from `backend/`. Lint and formatting passed. The one health test passed. Database commands belong to subphase 2.1.

@@ -270,7 +270,9 @@ Subphase 1.1 created the top-level split only. It did not create the nested dire
 
 Subphase 1.2 is accepted. It initialized the Vue 3, TypeScript, and Vite application inside the existing `frontend/` directory. It did not create the nested frontend directories in the tree above.
 
-Subphase 1.3 is implemented and in review. It is not accepted. It initialized Django and Django REST Framework inside the existing `backend/` directory: the `config` package, `manage.py`, and `apps/health` for `GET /api/v1/health/`. It did not create the domain apps, `services/`, or `tests/` in the tree above, and it did not configure PostgreSQL.
+Subphase 1.3 is accepted. It initialized Django and Django REST Framework inside the existing `backend/` directory: the `config` package, `manage.py`, and `apps/health` for `GET /api/v1/health/`. It did not create the domain apps or `services/` in the tree above, and it did not configure PostgreSQL.
+
+Subphase 1.4 is implemented and in review. It is not accepted. It added frontend lint, format, and type-check tooling, Ruff, pytest, and `backend/tests/test_health.py`. It did not create the domain apps or `services/` in the tree above.
 
 `frontend/src/` is the frontend source root. `backend/` is the backend root. `storage/` is local original-document storage outside the frontend tree. `.gitignore` keeps the contents of `storage/` out of Git and keeps `.gitkeep`. Boundary notes in `frontend/README.md` and `backend/README.md` record the same separation: the frontend calls the REST API, and the backend owns business rules, persistence, and file access.
 
@@ -1064,7 +1066,7 @@ This approval means:
 - Application code has not been written, and this approval does not accept any application code.
 - Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
 
-The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphases 1.1 and 1.2. Subphase 1.3 is in review and is not accepted by this section.
+The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphases 1.1, 1.2, and 1.3. Subphase 1.4 is in review and is not accepted by this section.
 
 This approval does not mean:
 
