@@ -452,7 +452,7 @@ These criteria record the state when Phase 0 was accepted. They are not the live
 
 **Deliverable:** Running application foundation.
 
-**Status:** In progress. Subphases 1.1, 1.2, and 1.3 are accepted. Subphase 1.4 is in review and is not accepted. Subphase 1.5 is not started.
+**Status:** In progress. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 is in review and is not accepted. Phase 1 is not complete.
 
 ## Subphase 1.1 — Establish repository structure
 
@@ -498,29 +498,31 @@ Tasks:
 
 ## Subphase 1.4 — Configure development tooling
 
-**Status:** In review. The tasks below are implemented and await Product Owner acceptance. `[V]` is not acceptance.
+**Status:** Accepted by the Product Owner.
 
 Tasks 1.4.1 and 1.4.3 carry the lint, format, and type-check setup deferred from Phase 0 task 0.2.4. Phase 0 did not select those tools.
 
 Tasks:
 
-- [V] 1.4.1 — Configure frontend linting and formatting.
-- [V] 1.4.2 — Configure backend formatting and linting.
-- [V] 1.4.3 — Configure frontend type checking.
-- [V] 1.4.4 — Configure the minimal backend test runner.
-- [V] 1.4.5 — Document the relevant quality-check commands.
+- [x] 1.4.1 — Configure frontend linting and formatting.
+- [x] 1.4.2 — Configure backend formatting and linting.
+- [x] 1.4.3 — Configure frontend type checking.
+- [x] 1.4.4 — Configure the minimal backend test runner.
+- [x] 1.4.5 — Document the relevant quality-check commands.
 
 **Acceptance criteria:** The project has reproducible quality checks without unrelated tooling.
 
 ## Subphase 1.5 — Configure frontend/backend connectivity
 
+**Status:** In review. The tasks below are implemented and await Product Owner acceptance. `[V]` is not acceptance. Phase 1 is not complete.
+
 Tasks:
 
-- [ ] 1.5.1 — Configure the frontend API base URL.
-- [ ] 1.5.2 — Configure local cross-origin access if required.
-- [ ] 1.5.3 — Implement a minimal frontend API client.
-- [ ] 1.5.4 — Connect the frontend to the backend health endpoint.
-- [ ] 1.5.5 — Display a meaningful connection error when the backend is unavailable.
+- [V] 1.5.1 — Configure the frontend API base URL.
+- [V] 1.5.2 — Configure local cross-origin access if required.
+- [V] 1.5.3 — Implement a minimal frontend API client.
+- [V] 1.5.4 — Connect the frontend to the backend health endpoint.
+- [V] 1.5.5 — Display a meaningful connection error when the backend is unavailable.
 
 **Acceptance criteria:** The frontend can communicate with the backend and handles an unavailable backend clearly.
 
@@ -1718,15 +1720,15 @@ All functional MVP requirements are satisfied, and additionally:
 - Phase 0: Accepted as the local synthetic MVP design and architecture baseline. Accepted tasks are documentation. No application code is accepted.
 - Deferred outside Phase 0: task 0.2.4 to subphase 1.4; former task 0.7.6 to subphase 11.3. Neither blocks Phase 1.
 - Product Owner approval: the local architecture in `docs/13_ARCHITECTURE_DECISIONS.md`, section 19, is approved for the local synthetic MVP only.
-- Phase 1: In progress. Subphases 1.1, 1.2, and 1.3 are accepted. Subphase 1.4 is implemented and in review. It is not accepted. Subphase 1.5 is not started.
-- Next subphase: 1.4 remains in review. After Product Owner acceptance, the next subphase is 1.5.
-- Next task: Product Owner review of 1.4.1–1.4.5. After acceptance, the next task is 1.5.1.
-- Application implementation: Frontend shell, a minimal Django backend, and quality checks. The production frontend build succeeded. Frontend lint, format check, and type check passed. Backend Ruff checks passed, and the health test passed. No business behaviour.
+- Phase 1: In progress and not complete. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 is implemented and in review. It is not accepted.
+- Next subphase: 1.5 remains in review. After Product Owner acceptance, the next subphase is 2.1.
+- Next task: Product Owner review of 1.5.1–1.5.5. After acceptance, the next task is 2.1.1.
+- Application implementation: Frontend shell connected to `GET /api/v1/health/`, a minimal Django backend, and quality checks. No order behaviour.
 - Synthetic prototype: Not completed.
 - Functional MVP: Not completed. Gate D is not accepted.
 - Real customer data, external AI or OCR, customer pilot, and production: Not authorised. Gates B, C, E, and F remain closed.
 
-Do not restart Phase 0 design. The Product Owner has accepted subphases 1.1, 1.2, and 1.3. Subphase 1.4 is submitted for Product Owner review. Do not start task 1.5.1 until the Product Owner accepts subphase 1.4. Phase 1 does not skip ahead.
+Do not restart Phase 0 design. The Product Owner has accepted subphases 1.1, 1.2, 1.3, and 1.4. Subphase 1.5 is submitted for Product Owner review. Do not start task 2.1.1 until the Product Owner accepts subphase 1.5. Phase 1 is not complete and does not skip ahead.
 
 From Phase 1 onward, a phase is complete only when every required subphase has been implemented, checked, and accepted by the Product Owner.
 

@@ -433,11 +433,11 @@ If documents conflict, stop the affected work, identify the conflict, and resolv
 | Initial vertical | Not selected |
 | Synthetic prototype | Authorised |
 | Technical architecture | Approved for the local synthetic MVP. Production architecture is not selected |
-| Application code | Frontend shell, a minimal Django backend with `GET /api/v1/health/`, and quality checks. Subphases 1.1, 1.2, and 1.3 are accepted. Subphase 1.4 is in review and is not accepted |
+| Application code | Frontend shell connected to `GET /api/v1/health/` through the Vite development proxy, a minimal Django backend, and quality checks. Subphases 1.1, 1.2, 1.3, and 1.4 are accepted. Subphase 1.5 is in review and is not accepted. Phase 1 is not complete |
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 | Customer pilot | Not authorised |
 | Production deployment | Not authorised |
 
-**Immediate priority:** Subphase 1.4 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is in review. Do not start task 1.5.1 until the Product Owner accepts it. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
+**Immediate priority:** Subphase 1.5 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is in review. Do not start task 2.1.1 until the Product Owner accepts it. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is not complete.
 

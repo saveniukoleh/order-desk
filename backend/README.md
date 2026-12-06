@@ -91,7 +91,9 @@ Settings are read with the Python standard library `os.environ`. No environment-
 | `DJANGO_DEBUG` | `true` | Django debug mode. `1`, `true`, `yes`, and `on` are true. Any other non-empty value is false. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names. An empty value allows no host. |
 
-The development server is started on `127.0.0.1` only.
+The development server is started on `127.0.0.1` only. Do not bind it to `0.0.0.0`.
+
+The Vite development server proxies paths beginning with `/api` to `http://127.0.0.1:8000` and preserves the path. Keep this process on port 8000 at that address so the proxy can reach `GET /api/v1/health/`. CORS is not configured. The browser calls the frontend origin.
 
 `config/settings.py` keeps Django's SQLite backend as a temporary framework default. PostgreSQL is subphase 2.1. The health endpoint does not query the database. `runserver` still opens SQLite, because Django checks migrations before it listens, and that check creates a gitignored `db.sqlite3` file. No migrations are defined and none were run.
 
