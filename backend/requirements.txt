@@ -1,0 +1,5 @@
+# Direct dependencies, selected for the local Python 3.11.0 interpreter.
+# Django 5.2.20 requires Python >= 3.10.
+# djangorestframework 3.18.3 requires Django >= 5.2.
+Django==5.2.20
+djangorestframework==3.18.3

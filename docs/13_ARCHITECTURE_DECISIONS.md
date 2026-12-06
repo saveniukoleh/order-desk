@@ -268,11 +268,13 @@ Directories and modules should be introduced when their corresponding developmen
 
 Subphase 1.1 created the top-level split only. It did not create the nested directories in the tree above. The Product Owner has since accepted subphase 1.1.
 
-Subphase 1.2, which is in review and is not accepted, initialized the Vue 3, TypeScript, and Vite application inside the existing `frontend/` directory. It did not create a Django project and did not create the nested directories in the tree above.
+Subphase 1.2 is accepted. It initialized the Vue 3, TypeScript, and Vite application inside the existing `frontend/` directory. It did not create the nested frontend directories in the tree above.
+
+Subphase 1.3 is implemented and in review. It is not accepted. It initialized Django and Django REST Framework inside the existing `backend/` directory: the `config` package, `manage.py`, and `apps/health` for `GET /api/v1/health/`. It did not create the domain apps, `services/`, or `tests/` in the tree above, and it did not configure PostgreSQL.
 
 `frontend/src/` is the frontend source root. `backend/` is the backend root. `storage/` is local original-document storage outside the frontend tree. `.gitignore` keeps the contents of `storage/` out of Git and keeps `.gitkeep`. Boundary notes in `frontend/README.md` and `backend/README.md` record the same separation: the frontend calls the REST API, and the backend owns business rules, persistence, and file access.
 
-The nested frontend areas and the nested backend areas in the logical target above are unchanged as the later target. They are created when the phase that needs them begins. The selected npm versions are recorded in `frontend/package.json` and `frontend/package-lock.json`, not in this architecture contract.
+The nested frontend areas and the nested backend domain areas in the logical target above are unchanged as the later target. They are created when the phase that needs them begins. The selected npm versions are recorded in `frontend/package.json` and `frontend/package-lock.json`. The selected Python package versions are recorded in `backend/requirements.txt`. Neither list is part of this architecture contract.
 
 ---
 
@@ -1062,7 +1064,7 @@ This approval means:
 - Application code has not been written, and this approval does not accept any application code.
 - Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
 
-The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphase 1.1. Subphase 1.2 is in review and is not accepted by this section.
+The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The Product Owner has accepted subphases 1.1 and 1.2. Subphase 1.3 is in review and is not accepted by this section.
 
 This approval does not mean:
 

@@ -569,4 +569,4 @@ If this document and the architecture decision record disagree, implementation m
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 
-**Current status:** Technical direction matches the local MVP baseline approved in Architecture Decisions v2.0. Production architecture remains undecided. Subphase 1.1 is accepted. Subphase 1.2 initialized the frontend shell and is in review. It is not accepted. The backend application has not been started.
+**Current status:** Technical direction matches the local MVP baseline approved in Architecture Decisions v2.0. Production architecture remains undecided. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 initialized the Django backend and the health endpoint, and it is in review. It is not accepted.

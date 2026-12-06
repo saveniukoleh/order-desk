@@ -264,7 +264,7 @@ Not permitted:
 - production use;
 - claims that extraction accuracy, market demand, or commercial viability have been validated.
 
-**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is authorised. Subphase 1.1 is accepted. Subphase 1.2 is in review and is not accepted. Gate A still does not authorise real customer data, external AI or OCR, a pilot, or production.
+**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is authorised. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 is in review and is not accepted. Gate A still does not authorise real customer data, external AI or OCR, a pilot, or production.
 
 ### Gate B — Real customer data authorisation
 
@@ -365,7 +365,7 @@ It records the architecture, domain model, lifecycle rules, provenance, API cont
 
 The Product Owner has approved that local baseline. Phase 0 tasks whose acceptance criteria are met by that documentation are accepted. Phase 0 itself added no application code. Task 0.2.4 is deferred to Phase 1.4. Former task 0.7.6, deletion and retention, is in Phase 11. Neither blocks Phase 1.
 
-Phase 1 is authorised. Subphase 1.1 is accepted. Subphase 1.2 is in review and is not accepted. Gate A remains the synthetic-data authorisation. Gates B, C, E, and F are not approved, and Gate D is not accepted.
+Phase 1 is authorised. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 is in review and is not accepted. Gate A remains the synthetic-data authorisation. Gates B, C, E, and F are not approved, and Gate D is not accepted.
 
 ## 8. Indicative implementation horizon
 
@@ -433,11 +433,11 @@ If documents conflict, stop the affected work, identify the conflict, and resolv
 | Initial vertical | Not selected |
 | Synthetic prototype | Authorised |
 | Technical architecture | Approved for the local synthetic MVP. Production architecture is not selected |
-| Application code | Frontend shell only. Subphase 1.1 is accepted. Subphase 1.2 is in review and is not accepted. No backend application |
+| Application code | Frontend shell and a minimal Django backend with `GET /api/v1/health/`. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 is in review and is not accepted |
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 | Customer pilot | Not authorised |
 | Production deployment | Not authorised |
 
-**Immediate priority:** Subphase 1.2 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is in review. Do not start task 1.3.1 until the Product Owner accepts it. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
+**Immediate priority:** Subphase 1.3 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is in review. Do not start task 1.4.1 until the Product Owner accepts it. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`.
 

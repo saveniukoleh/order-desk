@@ -2,7 +2,7 @@
 
 Order Desk is a planned web application for B2B distributors. It turns supported PDF and Excel order documents into structured order drafts that an employee can review, correct, approve, and export.
 
-The repository contains the product and technical documentation, the accepted subphase 1.1 foundation, and a Vue 3 frontend initialized in subphase 1.2. The frontend uses npm, TypeScript, and Vite. The backend is not initialized. No business functionality has been written. Subphase 1.2 is waiting for Product Owner review. It is not accepted.
+The repository contains the product and technical documentation, the accepted subphase 1.1 foundation, a Vue 3 frontend from the accepted subphase 1.2, and a Django backend initialized in subphase 1.3. The frontend uses npm, TypeScript, and Vite. The backend uses venv, pip, Django, and Django REST Framework. No business functionality has been written. Subphase 1.3 is waiting for Product Owner review. It is not accepted.
 
 ## Project overview
 
@@ -161,7 +161,7 @@ A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defi
 
 Phase 0 of the application plan is the design and architecture baseline, not application implementation. The Product Owner has approved that baseline for the local synthetic MVP. Phase 0 checkboxes record accepted documentation. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention, formerly task 0.7.6, is in Phase 11. Those deferred items do not block Phase 1.
 
-Phase 1 is authorised. The Product Owner has accepted subphase 1.1. Subphase 1.2 is in review and is not accepted. Do not reopen Phase 0 design. Do not start subphase 1.3 until the Product Owner accepts 1.2. Do not skip ahead inside Phase 1.
+Phase 1 is authorised. The Product Owner has accepted subphases 1.1 and 1.2. Subphase 1.3 is in review and is not accepted. Do not reopen Phase 0 design. Do not start subphase 1.4 until the Product Owner accepts 1.3. Do not skip ahead inside Phase 1.
 
 Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
 
@@ -184,7 +184,7 @@ Cursor implements the next accepted coding subphase. The local behaviour is alre
 
 ## Repository structure
 
-Subphase 1.1 created the top-level split. Nested feature and domain directories stay in the logical target in `docs/13_ARCHITECTURE_DECISIONS.md`, section 5, and are added when the phase that needs them begins.
+Subphase 1.1 created the top-level split. Subphase 1.3 added `backend/config/`, `backend/manage.py`, and `backend/apps/health/` for the health endpoint. Each of those Python packages also contains `__init__.py`. Nested feature and domain directories stay in the logical target in `docs/13_ARCHITECTURE_DECISIONS.md`, section 5, and are added when the phase that needs them begins.
 
 ```text
 order-desk/
@@ -202,6 +202,18 @@ order-desk/
 │   ├── vite.config.ts
 │   └── README.md
 ├── backend/
+│   ├── apps/
+│   │   └── health/
+│   │       ├── apps.py
+│   │       ├── urls.py
+│   │       └── views.py
+│   ├── config/
+│   │   ├── asgi.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── manage.py
+│   ├── requirements.txt
 │   └── README.md
 ├── storage/
 │   └── .gitkeep
@@ -210,20 +222,20 @@ order-desk/
 └── README.md
 ```
 
-`frontend/node_modules/` and `frontend/dist/` exist only after install and build. Git ignores them.
+`frontend/node_modules/` and `frontend/dist/` exist only after install and build. `backend/.venv/` exists only after the virtual environment is created. Git ignores them.
 
 | Path | Role |
 |---|---|
 | `frontend/` | Vue 3, TypeScript, and Vite. User interface and client-side interaction only. Calls the backend through the documented REST API. |
 | `frontend/src/` | Frontend source root. Entry `main.ts` and one foundation component. |
-| `backend/` | Python, Django, and Django REST Framework. Domain logic, persistence, document processing, validation, export, and the REST API. Not initialized. |
+| `backend/` | Python, Django, and Django REST Framework. Domain logic, persistence, document processing, validation, export, and the REST API. Subphase 1.3 added the project entry point, environment-based settings, and `GET /api/v1/health/`. |
 | `storage/` | Local original-document files, outside the frontend tree. The backend will own access. Uploaded files are gitignored; `.gitkeep` stays. |
 | `docs/` | Existing product and technical documents. Preserved. |
 | `.gitignore` | Ignores secrets, local environments, dependency and build output, local databases, and uploaded files. |
 
 `frontend/README.md` and `backend/README.md` state the same boundary next to each tree.
 
-There is no Django project, database configuration, container file, or deployment configuration. There is no frontend API proxy.
+There is a minimal Django project. Its database setting is still Django's temporary SQLite default. PostgreSQL, containers, and deployment configuration are not part of this foundation. There is no frontend API proxy.
 
 ## Local development
 
@@ -246,14 +258,18 @@ Task 1.2.5 ran `npm install` and `npm run build` from `frontend/`. The productio
 
 ### Backend
 
-Work in `backend/`.
+Work in `backend/`. The package tools are `venv` and `pip`. Versions are pinned in `backend/requirements.txt`.
 
-| Step | Command | When it becomes available |
-|---|---|---|
-| Create the environment and install dependencies | Pending. Task 1.3.1 initializes the Python project and its dependency manifest. | Subphase 1.3 |
-| Start the development server | Pending. Task 1.3.2 configures the Django application entry point. The server is the Django development server. | Subphase 1.3 |
+| Step | Command |
+|---|---|
+| Create the virtual environment | `python -m venv .venv` |
+| Install dependencies | `.venv\Scripts\python -m pip install -r requirements.txt` |
+| Django system check | `.venv\Scripts\python manage.py check` |
+| Start the development server | `.venv\Scripts\python manage.py runserver 127.0.0.1:8000` |
 
-Until those tasks, do not guess `pip`, `uv`, Poetry, or `manage.py`.
+The commands above are the Windows commands verified in task 1.3.5 with Python 3.11.0. The server listens on `127.0.0.1:8000`. `GET http://127.0.0.1:8000/api/v1/health/` returns HTTP 200 and `{"status": "ok"}`.
+
+Task 1.3.5 installed the pinned dependencies, ran `manage.py check` with no issues, requested the health endpoint, and stopped the development server. Lint, format, and test commands belong to subphase 1.4 and are not defined.
 
 ### Database and storage
 
@@ -263,41 +279,41 @@ PostgreSQL installation, the connection, and migration commands belong to subpha
 
 ### Expected workflow
 
-1. Start the backend from `backend/` once subphase 1.3 defines that command.
+1. Start the backend from `backend/` with `runserver 127.0.0.1:8000`.
 2. From `frontend/`, run `npm run dev`.
 3. Use the frontend against the backend REST API once subphase 1.5 connects them. The current frontend does not call the API.
-4. Leave database setup to subphase 2.1.
+4. Leave PostgreSQL setup to subphase 2.1.
 
 Lint, format, and type-check commands belong to subphase 1.4. They are not defined here.
 
 ## Current project status
 
-Updated on 5 December 2026 for subphase 1.2. The only frontend commands run were `npm install` and `npm run build`. No dev server, test, lint, or migration command was run.
+Updated on 6 December 2026 for subphase 1.3. The frontend commands already run are `npm install` and `npm run build`. The backend commands run for task 1.3.5 are the virtual-environment install, `manage.py check`, and a controlled `runserver` that was stopped after the health check. No test, lint, or migration command was run.
 
 | Area | Actual state |
 |---|---|
 | Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Status sentences were updated for subphases 1.1 and 1.2 |
 | Subphase 1.1 | Accepted by the Product Owner |
 | Phase 0 | Design baseline accepted in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Checkboxes there record accepted documentation, not code. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention is in Phase 11. Neither blocks Phase 1 |
-| Phase 1 | Authorised. Subphase 1.2 is in review and is not accepted. Subphases 1.3–1.5 are not started |
+| Phase 1 | Authorised. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 is in review and is not accepted. Subphases 1.4 and 1.5 are not started |
 | Frontend | Vue 3.5.47, TypeScript 5.9.3, and Vite 8.4.1, managed with npm. Production build succeeded on Node.js v26.14.0. No API client |
-| Backend | Boundary note only. No Django project |
+| Backend | Python 3.11.0, Django 5.2.20, and Django REST Framework 3.18.3, managed with venv and pip. System check passed. `GET /api/v1/health/` returned HTTP 200 and `{"status": "ok"}` |
 | Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
 | Gate A | Synthetic-data development is authorised. Real customer data, external AI or OCR, a customer pilot, and production remain unauthorised |
 | Gates B, C, D, E, and F | Not authorised or not accepted |
 
 ### What remains to be built
 
-Backend initialization, database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend shell does not yet call the API.
+Development tooling, frontend/backend connectivity, database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend shell does not yet call the API. The backend exposes only the health endpoint.
 
 ### What is already decided
 
-The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Subphase 1.1 is accepted. Subphase 1.2 initialized the frontend shell only. No order behaviour has been written.
+The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Subphases 1.1 and 1.2 are accepted. Subphase 1.3 initialized the backend and the health endpoint only. No order behaviour has been written.
 
 ### Next practical task
 
-Subphase 1.2 is implemented and **in review**. The Product Owner has not accepted it. Do not start subphase 1.3 until that acceptance.
+Subphase 1.3 is implemented and **in review**. The Product Owner has not accepted it. Do not start subphase 1.4 until that acceptance.
 
-After acceptance, the next implementation task is **1.3.1** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. That task initializes the Python backend. It is not started.
+After acceptance, the next implementation task is **1.4.1** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. That task configures frontend linting and formatting. It is not started.
 
 The approved stack is Vue 3, TypeScript, Vite, Python, Django, Django REST Framework, PostgreSQL, and local file storage behind a storage interface.
