@@ -264,7 +264,7 @@ Not permitted:
 - production use;
 - claims that extraction accuracy, market demand, or commercial viability have been validated.
 
-**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started. Gate A still does not authorise real customer data, external AI or OCR, a pilot, or production.
+**Important:** Gate A is a scope and data-use authorisation. The local architecture and implementation contracts are approved in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 has started at subphase 2.1 only. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. Subphase 2.2 is not started. Gate A still does not authorise real customer data, external AI or OCR, a pilot, or production.
 
 ### Gate B — Real customer data authorisation
 
@@ -365,7 +365,7 @@ It records the architecture, domain model, lifecycle rules, provenance, API cont
 
 The Product Owner has approved that local baseline. Phase 0 tasks whose acceptance criteria are met by that documentation are accepted. Phase 0 itself added no application code. Task 0.2.4 is deferred to Phase 1.4. Former task 0.7.6, deletion and retention, is in Phase 11. Neither blocks Phase 1.
 
-Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started. Gate A remains the synthetic-data authorisation. Gates B, C, E, and F are not approved, and Gate D is not accepted.
+Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 has started at subphase 2.1 only. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. Subphase 2.2 is not started. Gate A remains the synthetic-data authorisation. Gates B, C, E, and F are not approved, and Gate D is not accepted.
 
 ## 8. Indicative implementation horizon
 
@@ -433,11 +433,11 @@ If documents conflict, stop the affected work, identify the conflict, and resolv
 | Initial vertical | Not selected |
 | Synthetic prototype | Authorised |
 | Technical architecture | Approved for the local synthetic MVP. Production architecture is not selected |
-| Application code | Frontend shell connected to `GET /api/v1/health/` through the Vite development proxy, a minimal Django backend, and quality checks. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started |
+| Application code | Frontend shell connected to `GET /api/v1/health/` through the Vite development proxy, a minimal Django backend, PostgreSQL settings, an empty initial migration, and quality checks. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Subphase 2.1 is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. Subphase 2.2 is not started |
 | Real customer data | Not authorised |
 | External AI processing | Not authorised |
 | Customer pilot | Not authorised |
 | Production deployment | Not authorised |
 
-**Immediate priority:** Phase 1 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is complete. The next subphase is 2.1 — Configure PostgreSQL database. The next task is 2.1.1. It is not started. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 2 is not implemented and is not accepted.
+**Immediate priority:** Phase 1 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is complete. Subphase 2.1 has configured PostgreSQL in the repository, but it is not accepted. Tasks 2.1.1–2.1.4 are in review. The next task is 2.1.5. It is blocked until migration apply and rollback are verified on a dedicated local database. Do not reopen the local contracts in `docs/13_ARCHITECTURE_DECISIONS.md`. Do not start subphase 2.2.
 

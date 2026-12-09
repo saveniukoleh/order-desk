@@ -137,6 +137,8 @@ PostgreSQL stores:
 
 The database must use migrations. Schema changes must not rely on manual production database edits.
 
+The local application uses Django's built-in PostgreSQL backend and Django migrations. The database name, user, password, host, and port come from the environment. Production database hosting is not selected. Subphase 2.1 configured that local connection and is not accepted. Task 2.1.5, applying and rolling back migrations, is blocked until a dedicated local database is available.
+
 ### 3.4 File storage
 
 **Approved for the local MVP: local filesystem storage behind a storage abstraction.**
@@ -274,7 +276,9 @@ Subphase 1.3 is accepted. It initialized Django and Django REST Framework inside
 
 Subphase 1.4 is accepted. It added frontend lint, format, and type-check tooling, Ruff, pytest, and `backend/tests/test_health.py`. It did not create the domain apps or `services/` in the tree above.
 
-Subphase 1.5 is accepted. It added `frontend/src/api/`, the `VITE_API_BASE_URL` default `/api/v1`, and a Vite development proxy from `/api` to `http://127.0.0.1:8000`. The frontend calls `GET /api/v1/health/` only. It did not create the nested feature directories in the tree above, and it did not add CORS or bind Django to a public interface. Phase 1 is complete. Phase 2 is not started.
+Subphase 1.5 is accepted. It added `frontend/src/api/`, the `VITE_API_BASE_URL` default `/api/v1`, and a Vite development proxy from `/api` to `http://127.0.0.1:8000`. The frontend calls `GET /api/v1/health/` only. It did not create the nested feature directories in the tree above, and it did not add CORS or bind Django to a public interface. Phase 1 is complete.
+
+Subphase 2.1 is not accepted. Tasks 2.1.1–2.1.4 are in review. The backend uses Django's PostgreSQL backend and the pinned `psycopg` 3.3.9 driver. `apps/health/migrations/0001_initial.py` is an empty migration because the project has no domain models. Task 2.1.5 is blocked: migration apply and rollback were not run. Subphase 2.2 is not started. The nested domain directories in the tree above are still created only when the phase that needs them begins.
 
 `frontend/src/` is the frontend source root. `backend/` is the backend root. `storage/` is local original-document storage outside the frontend tree. `.gitignore` keeps the contents of `storage/` out of Git and keeps `.gitkeep`. Boundary notes in `frontend/README.md` and `backend/README.md` record the same separation: the frontend calls the REST API, and the backend owns business rules, persistence, and file access.
 
@@ -1068,7 +1072,7 @@ This approval means:
 - Application code has not been written, and this approval does not accept any application code.
 - Phase 1 in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md` is authorised to begin and has not started. The next implementation task is 1.1.1. It starts when the Product Owner assigns that implementation task.
 
-The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 is not started.
+The three bullets above record what the approval meant when it was given. They are not the live progress tracker. Live progress is section 8 of `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 has started at subphase 2.1 only. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked because local PostgreSQL credentials were not available and migration apply and rollback were not verified. Subphase 2.2 is not started.
 
 This approval does not mean:
 

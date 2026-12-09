@@ -1,5 +1,9 @@
 # Direct dependencies, selected for the local Python 3.11.0 interpreter.
 # Django 5.2.20 requires Python >= 3.10.
 # djangorestframework 3.18.3 requires Django >= 5.2.
+# psycopg 3.3.9 requires Python >= 3.10.
+# Django 5.2.20 requires psycopg >= 3.1.8. The binary extra supplies the
+# Windows wheel and is the PostgreSQL driver. There is no SQLite fallback.
 Django==5.2.20
 djangorestframework==3.18.3
+psycopg[binary]==3.3.9

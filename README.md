@@ -2,7 +2,7 @@
 
 Order Desk is a planned web application for B2B distributors. It turns supported PDF and Excel order documents into structured order drafts that an employee can review, correct, approve, and export.
 
-The repository contains the product and technical documentation and the completed Application Development Phase 1. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. The frontend uses npm, TypeScript, and Vite. The backend uses venv, pip, Django, and Django REST Framework. The frontend reaches `GET /api/v1/health/` through the Vite development proxy. No order functionality has been written. Phase 2 is not started.
+The repository contains the product and technical documentation, the completed Application Development Phase 1, and the start of subphase 2.1. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. The frontend uses npm, TypeScript, and Vite. The backend uses venv, pip, Django, Django REST Framework, and PostgreSQL. The frontend reaches `GET /api/v1/health/` through the Vite development proxy. No order functionality has been written. Subphase 2.1 is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. Subphase 2.2 is not started.
 
 ## Project overview
 
@@ -161,7 +161,7 @@ A task entry is a checkbox with an ID such as `0.1.1`. The status marks are defi
 
 Phase 0 of the application plan is the design and architecture baseline, not application implementation. The Product Owner has approved that baseline for the local synthetic MVP. Phase 0 checkboxes record accepted documentation. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention, formerly task 0.7.6, is in Phase 11. Those deferred items do not block Phase 1.
 
-Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Do not reopen Phase 0 design. Phase 2 is not started. The next task is 2.1.1.
+Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Do not reopen Phase 0 design. Phase 2 has started at subphase 2.1 only. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. The next task is 2.1.5. Subphase 2.2 is not started.
 
 Discovery tasks use a separate status list in `docs/11_CURSOR_TASK_PLAN.md`. Their Phase 0 is a product-baseline review. It is not the same Phase 0 as the application plan.
 
@@ -184,7 +184,7 @@ Cursor implements the next accepted coding subphase. The local behaviour is alre
 
 ## Repository structure
 
-Subphase 1.1 created the top-level split. Subphase 1.3 added `backend/config/`, `backend/manage.py`, and `backend/apps/health/` for the health endpoint. Each of those Python packages also contains `__init__.py`. Subphase 1.4 added the quality-check configuration and `backend/tests/test_health.py`. Subphase 1.5 added `frontend/src/api/` and `frontend/.env.example`. Nested feature and domain directories stay in the logical target in `docs/13_ARCHITECTURE_DECISIONS.md`, section 5, and are added when the phase that needs them begins.
+Subphase 1.1 created the top-level split. Subphase 1.3 added `backend/config/`, `backend/manage.py`, and `backend/apps/health/` for the health endpoint. Each of those Python packages also contains `__init__.py`. Subphase 1.4 added the quality-check configuration and `backend/tests/test_health.py`. Subphase 1.5 added `frontend/src/api/` and `frontend/.env.example`. Subphase 2.1 added `backend/.env.example`, PostgreSQL settings, and `backend/apps/health/migrations/0001_initial.py`. That subphase is not accepted. Nested feature and domain directories stay in the logical target in `docs/13_ARCHITECTURE_DECISIONS.md`, section 5, and are added when the phase that needs them begins.
 
 ```text
 order-desk/
@@ -212,6 +212,8 @@ order-desk/
 ├── backend/
 │   ├── apps/
 │   │   └── health/
+│   │       ├── migrations/
+│   │       │   └── 0001_initial.py
 │   │       ├── apps.py
 │   │       ├── urls.py
 │   │       └── views.py
@@ -222,6 +224,7 @@ order-desk/
 │   │   └── wsgi.py
 │   ├── tests/
 │   │   └── test_health.py
+│   ├── .env.example
 │   ├── manage.py
 │   ├── pyproject.toml
 │   ├── requirements-dev.txt
@@ -240,14 +243,14 @@ order-desk/
 |---|---|
 | `frontend/` | Vue 3, TypeScript, and Vite. User interface and client-side interaction only. Calls the backend through the documented REST API. |
 | `frontend/src/` | Frontend source root. Entry `main.ts`, the connection screen, and `api/` for the base URL and Fetch client. |
-| `backend/` | Python, Django, and Django REST Framework. Domain logic, persistence, document processing, validation, export, and the REST API. Subphase 1.3 added the project entry point, environment-based settings, and `GET /api/v1/health/`. Subphase 1.4 added Ruff, pytest, and one health test. |
+| `backend/` | Python, Django, Django REST Framework, and PostgreSQL. Domain logic, persistence, document processing, validation, export, and the REST API. Subphase 1.3 added the project entry point, environment-based settings, and `GET /api/v1/health/`. Subphase 1.4 added Ruff, pytest, and one health test. Subphase 2.1 replaced the temporary SQLite setting with PostgreSQL and added an empty initial migration. That subphase is not accepted. |
 | `storage/` | Local original-document files, outside the frontend tree. The backend will own access. Uploaded files are gitignored; `.gitkeep` stays. |
 | `docs/` | Existing product and technical documents. Preserved. |
-| `.gitignore` | Ignores secrets, local environments, dependency and build output, local databases, and uploaded files. |
+| `.gitignore` | Ignores secrets, local `.env` files, dependency and build output, leftover SQLite files, and uploaded files. `backend/.env.example` stays in Git. |
 
 `frontend/README.md` and `backend/README.md` state the same boundary next to each tree.
 
-There is a minimal Django project. Its database setting is still Django's temporary SQLite default. PostgreSQL, containers, and deployment configuration are not part of this foundation. During `npm run dev`, Vite proxies paths beginning with `/api` to `http://127.0.0.1:8000`. The proxy is not part of the production build.
+There is a minimal Django project. Its database setting is PostgreSQL, read from the environment. Containers and deployment configuration are not part of this foundation. During `npm run dev`, Vite proxies paths beginning with `/api` to `http://127.0.0.1:8000`. The proxy is not part of the production build.
 
 ## Local development
 
@@ -288,24 +291,31 @@ Work in `backend/`. The package tools are `venv` and `pip`. Versions are pinned 
 | Format | `.venv\Scripts\python -m ruff format .` |
 | Test | `.venv\Scripts\python -m pytest` |
 | Django system check | `.venv\Scripts\python manage.py check` |
+| Apply migrations | `.venv\Scripts\python manage.py migrate` |
+| Show migration status | `.venv\Scripts\python manage.py showmigrations` |
+| Roll back the empty health migration | `.venv\Scripts\python manage.py migrate health zero` |
 | Start the development server | `.venv\Scripts\python manage.py runserver 127.0.0.1:8000` |
 
-The commands above are the Windows commands. Python 3.11.0 was the interpreter used for subphases 1.3 and 1.4. The server listens on `127.0.0.1:8000`. `GET http://127.0.0.1:8000/api/v1/health/` returns HTTP 200 and `{"status": "ok"}`.
+The commands above are the Windows commands. Python 3.11.0 was the interpreter used for subphases 1.3 and 1.4. The server listens on `127.0.0.1:8000`. `GET http://127.0.0.1:8000/api/v1/health/` returns HTTP 200 and `{"status": "ok"}`. The health endpoint does not query the database. `runserver` still requires a reachable PostgreSQL database, because Django checks migrations before it listens.
 
-Task 1.4 installed `requirements-dev.txt`, then ran `ruff check`, `ruff format --check`, and `pytest` from `backend/`. Lint and formatting passed. The health test passed. PostgreSQL commands belong to subphase 2.1.
+Task 1.4 installed `requirements-dev.txt`, then ran `ruff check`, `ruff format --check`, and `pytest` from `backend/`. Lint and formatting passed. The health test passed.
+
+Subphase 2.1 ran `ruff check`, `ruff format --check`, `pytest`, `manage.py check`, and `makemigrations --check --dry-run`. Those passed. `migrate`, `showmigrations`, and rollback were not run. See `backend/README.md` for the database commands that still have to be run by hand.
 
 ### Database and storage
 
-PostgreSQL installation, the connection, and migration commands belong to subphase 2.1. They are not part of this foundation.
+PostgreSQL is the local database. Django's built-in PostgreSQL backend is configured from `DJANGO_DB_NAME`, `DJANGO_DB_USER`, `DJANGO_DB_PASSWORD`, `DJANGO_DB_HOST`, and `DJANGO_DB_PORT`. Copy `backend/.env.example` to `backend/.env` and replace the placeholders. The password has no default. Host and port default to `127.0.0.1` and `5432`. The database name and user default to `order_desk` only when those variables are unset. There is no SQLite fallback.
 
-`storage/` is only a local directory for original files. Nothing in subphase 1.1 reads or writes documents there.
+This machine already has PostgreSQL 17.4, service `postgresql-x64-17`. The exact Windows commands for inspecting or creating a dedicated database, applying migrations, inspecting status, and rolling them back are in `backend/README.md`. Subphase 2.1 did not create that database and did not verify `migrate` or rollback.
+
+`storage/` is only a local directory for original files. Nothing in the current backend reads or writes documents there.
 
 ### Expected workflow
 
-1. Start the backend from `backend/` with `runserver 127.0.0.1:8000`.
-2. From `frontend/`, run `npm run dev` in a second terminal. Vite prints its local URL. The default port is 5173.
-3. Open that URL. The screen requests `GET /api/v1/health/` through the development proxy.
-4. Leave PostgreSQL setup to subphase 2.1.
+1. Prepare the local PostgreSQL database and run `migrate` before starting Django. The commands are in `backend/README.md`. They were not verified in subphase 2.1.
+2. Start the backend from `backend/` with `runserver 127.0.0.1:8000`.
+3. From `frontend/`, run `npm run dev` in a second terminal. Vite prints its local URL. The default port is 5173.
+4. Open that URL. The screen requests `GET /api/v1/health/` through the development proxy.
 
 With Django running, the screen shows `Backend connected.` A request to `/api/v1/health/` on the Vite origin returns HTTP 200 and `{"status": "ok"}`. While the request is in flight, the screen shows `Checking connection.` If Django is stopped, the proxy fails, or the body is not `{"status": "ok"}`, the screen shows `Backend unavailable. The backend cannot be reached.` It does not show a stack trace. Stop both processes when the check is finished.
 
@@ -315,32 +325,33 @@ Quality-check commands are in the frontend and backend tables above. Run them fr
 
 ## Current project status
 
-Updated on 6 December 2026 for subphase 1.5. Frontend checks for this subphase were `npm run lint`, `npm run format:check`, `npm run type-check`, and `npm run build`. All four succeeded. A controlled smoke check requested `GET /api/v1/health/` through a Vite development server on `127.0.0.1:5174` and received HTTP 200 with `{"status": "ok"}`. That Vite process was stopped afterwards. No migration command was run.
+Updated on 7 December 2026 for subphase 2.1. Backend checks for this subphase were `ruff check`, `ruff format --check`, `pytest`, `manage.py check`, and `makemigrations --check --dry-run`. All of those succeeded. `pytest` did not log in to PostgreSQL. `migrate` and rollback were not run. The subphase 1.5 frontend smoke check is unchanged: `GET /api/v1/health/` through Vite returned HTTP 200 with `{"status": "ok"}`.
 
 | Area | Actual state |
 |---|---|
-| Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Live status now records Phase 1 as complete |
+| Documentation | `README.md` and `docs/01` through `docs/13` are preserved. Live status records Phase 1 as complete and subphase 2.1 as not accepted |
 | Subphase 1.1 | Accepted by the Product Owner |
 | Phase 0 | Design baseline accepted in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. Checkboxes there record accepted documentation, not code. Task 0.2.4 is deferred to Phase 1.4. Deletion and retention is in Phase 11. Neither blocks Phase 1 |
-| Phase 1 | Complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Phase 2 is not started |
-| Frontend | Vue 3.5.47, TypeScript 5.9.3, and Vite 8.4.1, managed with npm. ESLint, Prettier, and vue-tsc are configured. The API base URL defaults to `/api/v1`. The development server proxies `/api` to `http://127.0.0.1:8000`. Lint, format check, type check, and the production build succeeded |
-| Backend | Python 3.11.0, Django 5.2.20, and Django REST Framework 3.18.3, managed with venv and pip. Ruff and pytest are configured. Lint, format check, and the health test passed |
+| Phase 1 | Complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted |
+| Phase 2 | Started only at subphase 2.1. Not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. Subphase 2.2 is not started |
+| Frontend | Vue 3.5.47, TypeScript 5.9.3, and Vite 8.4.1, managed with npm. ESLint, Prettier, and vue-tsc are configured. The API base URL defaults to `/api/v1`. The development server proxies `/api` to `http://127.0.0.1:8000`. Lint, format check, type check, and the production build succeeded in subphase 1.5 |
+| Backend | Python 3.11.0, Django 5.2.20, Django REST Framework 3.18.3, and psycopg 3.3.9, managed with venv and pip. PostgreSQL settings and an empty initial migration are in review. Lint, format check, the health test, and `manage.py check` passed. Migration apply and rollback were not verified |
 | Discovery tasks | All checkboxes in `docs/11_CURSOR_TASK_PLAN.md` are open |
 | Gate A | Synthetic-data development is authorised. Real customer data, external AI or OCR, a customer pilot, and production remain unauthorised |
 | Gates B, C, D, E, and F | Not authorised or not accepted |
 
 ### What remains to be built
 
-Database, order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend calls only the health endpoint. The backend exposes only that endpoint. Phase 2 is not started.
+A verified local PostgreSQL migration cycle, then order workspace, upload, extraction, matching, review, approval, CSV export, and operational controls. The local prototype does not include login. Authentication is required before any shared or hosted use. The frontend calls only the health endpoint. The backend exposes only that endpoint. Subphase 2.2 is not started.
 
 ### What is already decided
 
-The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. No order behaviour has been written.
+The local stack, field dictionary, matching rules, state transitions, provenance storage, API contracts, two synthetic layouts, and the demonstration CSV are written in `docs/13_ARCHITECTURE_DECISIONS.md`. Phase 1 is complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. PostgreSQL is configured in the backend and is not yet verified by a migration cycle. No order behaviour has been written.
 
 ### Next practical task
 
-Phase 1 is complete. Phase 2 is not started.
+Phase 1 is complete. Subphase 2.1 is not accepted.
 
-The next implementation subphase is **2.1 — Configure PostgreSQL database** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. The next task is **2.1.1**. It configures the database connection. It is not started.
+The next implementation task is **2.1.5 — Verify migration and rollback behaviour in development** in `docs/12_APPLICATION_DEVELOPMENT_PLAN.md`. It is blocked until a dedicated local PostgreSQL database is available. Tasks 2.1.1–2.1.4 are in review. Do not start subphase 2.2.
 
 The approved stack is Vue 3, TypeScript, Vite, Python, Django, Django REST Framework, PostgreSQL, and local file storage behind a storage interface.

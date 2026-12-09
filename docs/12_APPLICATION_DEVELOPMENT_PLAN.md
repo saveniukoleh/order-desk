@@ -452,7 +452,7 @@ These criteria record the state when Phase 0 was accepted. They are not the live
 
 **Deliverable:** Running application foundation.
 
-**Status:** Complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 is not started.
+**Status:** Complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 has started at subphase 2.1 only. That subphase is not accepted.
 
 ## Subphase 1.1 — Establish repository structure
 
@@ -540,15 +540,17 @@ Tasks:
 
 Phase 0 approved PostgreSQL and Django migrations. Installing PostgreSQL, configuring the connection, and writing reproducible local commands belong to this subphase. Phase 0 did not install or configure a database.
 
+**Status:** Not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. This machine already has PostgreSQL 17.4, and the Windows service `postgresql-x64-17` was running. No database password was available in the implementation session. A connection to `127.0.0.1:5432` as `order_desk` failed password authentication. `migrate` and rollback were not run. The subphase is not in review as a whole, and it is not accepted. Subphase 2.2 is not started.
+
 Tasks:
 
-- [ ] 2.1.1 — Configure the approved database connection.
-- [ ] 2.1.2 — Configure database environment variables.
-- [ ] 2.1.3 — Configure migration tooling.
-- [ ] 2.1.4 — Create the initial database migration.
-- [ ] 2.1.5 — Verify migration and rollback behaviour in development.
+- [V] 2.1.1 — Configure the approved database connection.
+- [V] 2.1.2 — Configure database environment variables.
+- [V] 2.1.3 — Configure migration tooling.
+- [V] 2.1.4 — Create the initial database migration.
+- [B] 2.1.5 — Verify migration and rollback behaviour in development. Blocked: local PostgreSQL rejected the only login attempt, so apply and rollback were not verified.
 
-**Acceptance criteria:** Database setup and migrations work reproducibly.
+**Acceptance criteria:** Database setup and migrations work reproducibly. This criterion is not met until task 2.1.5 is verified.
 
 ## Subphase 2.2 — Implement core customer and product entities
 
@@ -1721,14 +1723,14 @@ All functional MVP requirements are satisfied, and additionally:
 - Deferred outside Phase 0: task 0.2.4 to subphase 1.4; former task 0.7.6 to subphase 11.3. Neither blocks Phase 1.
 - Product Owner approval: the local architecture in `docs/13_ARCHITECTURE_DECISIONS.md`, section 19, is approved for the local synthetic MVP only.
 - Phase 1: Complete. Subphases 1.1, 1.2, 1.3, 1.4, and 1.5 are accepted. Subphase 1.5 was accepted in commit `925ec66f147e4cac455782553d2ff8479ab2f43c`.
-- Next subphase: 2.1 — Configure PostgreSQL database. It is not started. Phase 2 is not implemented and is not accepted.
-- Next task: 2.1.1. It is not started.
-- Application implementation: Frontend shell connected to `GET /api/v1/health/`, a minimal Django backend, and quality checks. No order behaviour.
+- Phase 2: Started only at subphase 2.1. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked because migration apply and rollback were not verified. Subphase 2.2 and later are not started.
+- Next task: 2.1.5, after the Product Owner supplies a dedicated local PostgreSQL database. Do not start 2.2.1.
+- Application implementation: Frontend shell connected to `GET /api/v1/health/`, a minimal Django backend, PostgreSQL settings, an empty initial migration, and quality checks. No order behaviour.
 - Synthetic prototype: Not completed.
 - Functional MVP: Not completed. Gate D is not accepted.
 - Real customer data, external AI or OCR, customer pilot, and production: Not authorised. Gates B, C, E, and F remain closed.
 
-Do not restart Phase 0 design. Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 is not started. The next task is 2.1.1.
+Do not restart Phase 0 design. Phase 1 is complete. The Product Owner has accepted subphases 1.1, 1.2, 1.3, 1.4, and 1.5. Phase 2 has started at subphase 2.1 only. That subphase is not accepted. Tasks 2.1.1–2.1.4 are in review. Task 2.1.5 is blocked. The next task is 2.1.5. Subphase 2.2 is not started.
 
 From Phase 1 onward, a phase is complete only when every required subphase has been implemented, checked, and accepted by the Product Owner.
 

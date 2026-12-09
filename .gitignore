@@ -1,4 +1,4 @@
-# Secrets and local environment. No example file is committed in subphase 1.1.
+# Secrets and local environment. Commit .env.example only.
 .env
 .env.*
 !.env.example
@@ -20,7 +20,7 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Local databases, if a later task creates one.
+# Leftover SQLite files from the temporary Phase 1 default. The backend uses PostgreSQL.
 *.sqlite3
 
 # Original uploaded documents. The directory marker stays in Git.
